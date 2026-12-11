@@ -37,6 +37,7 @@
 .addonly-options__table th:first-child { width: 30%; }
 .addonly-options__table td .cb-native-select { min-width: 9.5rem; }
 .addonly-options__table .addonly-price-in { width: 6rem; min-width: 6rem; }
+.addonly-options__table td:first-child .cb-input { min-width: 8rem; }
 .addonly-center { text-align: center; }
 .addonly-color { width: 44px; height: 36px; padding: 2px; border: 1px solid var(--cb-line-2); border-radius: var(--cb-r-sm); background: var(--cb-surface); cursor: pointer; }
 .addonly-imgcell { display: flex; align-items: center; gap: var(--cb-2); }
