@@ -130,10 +130,19 @@ class Uploads {
 	 * Admin download link for a stored file.
 	 *
 	 * @param string $path Relative path.
+	 * @param string $name Customer's original file name, used for the saved file.
 	 * @return string
 	 */
-	public static function download_url( $path ) {
-		return wp_nonce_url( admin_url( 'admin-post.php?action=addonly_download&file=' . rawurlencode( $path ) ), 'addonly_download_' . $path );
+	public static function download_url( $path, $name = '' ) {
+		$url = add_query_arg(
+			array(
+				'action' => 'addonly_download',
+				'file'   => rawurlencode( $path ),
+				'name'   => rawurlencode( $name ),
+			),
+			admin_url( 'admin-post.php' )
+		);
+		return wp_nonce_url( $url, 'addonly_download_' . $path . '|' . $name );
 	}
 
 	/**
@@ -144,7 +153,8 @@ class Uploads {
 			wp_die( esc_html__( 'You are not allowed to download this file.', 'addonly' ), 403 );
 		}
 		$path = isset( $_GET['file'] ) ? sanitize_text_field( wp_unslash( $_GET['file'] ) ) : '';
-		check_admin_referer( 'addonly_download_' . $path );
+		$name = isset( $_GET['name'] ) ? sanitize_text_field( wp_unslash( $_GET['name'] ) ) : '';
+		check_admin_referer( 'addonly_download_' . $path . '|' . $name );
 		if ( ! preg_match( '#^\d{4}/\d{2}/[A-Za-z0-9-]+\.[a-z0-9]+$#', $path ) ) {
 			wp_die( esc_html__( 'File not found.', 'addonly' ), 404 );
 		}
@@ -155,7 +165,11 @@ class Uploads {
 		$type = wp_check_filetype( $full );
 		nocache_headers();
 		header( 'Content-Type: ' . ( $type['type'] ? $type['type'] : 'application/octet-stream' ) );
-		header( 'Content-Disposition: attachment; filename="' . basename( $full ) . '"' );
+		// Save under the customer's name, but always with the stored file's real extension.
+		$ext  = pathinfo( $full, PATHINFO_EXTENSION );
+		$base = sanitize_file_name( pathinfo( $name, PATHINFO_FILENAME ) );
+		$save = ( '' !== $base ? $base : 'upload' ) . '.' . $ext;
+		header( 'Content-Disposition: attachment; filename="' . str_replace( '"', '', $save ) . '"' );
 		header( 'Content-Length: ' . filesize( $full ) );
 		header( 'X-Content-Type-Options: nosniff' );
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile -- streaming a private file.

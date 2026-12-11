@@ -495,7 +495,7 @@ class Cart {
 			if ( ! empty( $e['file'] ) ) {
 				printf(
 					'<p class="addonly-file-link"><a href="%1$s">%2$s</a></p>',
-					esc_url( Uploads::download_url( $e['file'] ) ),
+					esc_url( Uploads::download_url( $e['file'], $e['value'] ) ),
 					/* translators: 1: field label, 2: file name. */
 					esc_html( sprintf( __( 'Download %1$s: %2$s', 'addonly' ), $e['label'], $e['value'] ) )
 				);
