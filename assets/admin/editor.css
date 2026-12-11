@@ -47,7 +47,7 @@
 
 .addonly-cond { display: grid; gap: var(--cb-3); justify-items: start; }
 .addonly-cond__sentence { display: flex; align-items: center; gap: var(--cb-2); flex-wrap: wrap; color: var(--cb-text-2); }
-.addonly-cond__sentence .cb-native-select { width: auto; }
+.addonly-cond__sentence .cb-native-select { width: auto; min-width: 6.5rem; }
 .addonly-cond__rules { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--cb-2); width: 100%; }
 .addonly-cond__rule { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.2fr) auto; gap: var(--cb-2); align-items: center; margin: 0; }
 
@@ -67,3 +67,6 @@
 @media (prefers-reduced-motion: reduce) {
 	.addonly-row__toggle > .cb-i { transition: none; }
 }
+
+/* WordPress draws its own tick on checked boxes; the kit draws one too. Keep only the kit's. */
+.cb .cb-check input[type="checkbox"]:checked::before { content: none; }
