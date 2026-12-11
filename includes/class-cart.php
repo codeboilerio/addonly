@@ -23,6 +23,13 @@ class Cart {
 	private static $collected = array();
 
 	/**
+	 * Whether a product was added to the cart during this request.
+	 *
+	 * @var bool
+	 */
+	public static $added = false;
+
+	/**
 	 * Original product prices by product object id, so repeated total calculations don't add twice.
 	 *
 	 * @var array
@@ -41,6 +48,12 @@ class Cart {
 		add_action( 'woocommerce_checkout_create_order_line_item', array( __CLASS__, 'order_line_item' ), 10, 4 );
 		add_filter( 'woocommerce_order_again_cart_item_data', array( __CLASS__, 'order_again' ), 10, 3 );
 		add_action( 'woocommerce_after_order_itemmeta', array( __CLASS__, 'admin_file_links' ), 10, 2 );
+		add_action(
+			'woocommerce_add_to_cart',
+			static function () {
+				self::$added = true;
+			}
+		);
 	}
 
 	/**
