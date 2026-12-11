@@ -160,7 +160,7 @@
 			obj[ key ] = inp.value;
 			save();
 			if ( opts.onInput ) {
-				opts.onInput( inp.value );
+				opts.onInput( inp.value, inp );
 			}
 		} );
 		var kids = [ el( 'label', { class: 'cb-label', for: id, text: label } ), inp ];

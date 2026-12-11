@@ -266,7 +266,7 @@ class Admin {
 	 * Pro box: a quiet pointer, nothing locked.
 	 */
 	public static function box_pro() {
-		echo '<div class="cb" data-theme="light"><p class="cb-sm">' . esc_html__( 'Formula prices, rules across groups and product attributes, more field types, global groups and import and export are in Addonly Pro.', 'addonly' ) . '</p>';
+		echo '<div class="cb" data-theme="light"><p class="cb-sm">' . esc_html__( 'Formula prices, rules across groups and product attributes, more field types, group order, and import and export are in Addonly Pro.', 'addonly' ) . '</p>';
 		printf(
 			'<p class="cb-sm"><a class="cb-link" href="%1$s" target="_blank" rel="noopener">%2$s<span class="screen-reader-text"> %3$s</span></a></p></div>',
 			esc_url( 'https://codeboiler.io/wordpress/addonly/' ),

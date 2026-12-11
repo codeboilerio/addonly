@@ -48,7 +48,7 @@ Uploaded files are kept in a private folder that the web server will not list or
 
 **Addonly Pro**
 
-Addonly is complete on its own. [Addonly Pro](https://codeboiler.io/wordpress/addonly/) is a separate add-on for shops that need more: formula prices, rules across groups and on product attributes, more field types, global groups and import and export.
+Addonly is complete on its own. [Addonly Pro](https://codeboiler.io/wordpress/addonly/) is a separate add-on for shops that need more: formula prices, rules across groups and on product attributes, more field types, group order, and import and export.
 
 == Installation ==
 
