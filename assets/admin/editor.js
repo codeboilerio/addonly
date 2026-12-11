@@ -41,7 +41,8 @@
 
 	/*
 	 * Add-ons extend the editor by pushing objects onto window.addonlyEditorAddons:
-	 *   panel( field, api ) returns { title, kids } (or null) to add a section to a field's panel;
+	 *   panel( field, api ) returns { title, kids, after } (or null) to add a section to a field's panel;
+	 *     after: 'price' puts it below the Price section instead of above it;
 	 *   targets( field, api ) returns outside condition targets: [ { id: '@…', label, options: [ { id, label } ] } ];
 	 *   summary( field, api ) returns the price summary shown on the field's row, or null for the default.
 	 * Price types listed in addonlyEditor.noAmountPriceTypes hide the amount input.
@@ -379,10 +380,14 @@
 			panel.appendChild( section( t.options, [ renderOptions( f ) ] ) );
 		}
 
+		var afterPrice = [];
 		addons().forEach( function ( a ) {
 			var extra = a.panel ? a.panel( f, api() ) : null;
 			if ( extra && extra.kids && extra.kids.length ) {
-				panel.appendChild( section( extra.title, extra.kids ) );
+				( extra.after === 'price' ? afterPrice : [] ).push( extra );
+				if ( extra.after !== 'price' ) {
+					panel.appendChild( section( extra.title, extra.kids ) );
+				}
 			}
 		} );
 
@@ -400,6 +405,10 @@
 			priceKids.push( checkField( f, 'price_once', t.priceOnce ) );
 			panel.appendChild( section( t.price, priceKids ) );
 		}
+
+		afterPrice.forEach( function ( extra ) {
+			panel.appendChild( section( extra.title, extra.kids ) );
+		} );
 
 		panel.appendChild( section( t.conditions, [ renderConditions( f ) ] ) );
 
