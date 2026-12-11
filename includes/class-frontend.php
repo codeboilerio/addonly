@@ -428,6 +428,26 @@ class Frontend {
 				}
 				echo '</div>';
 				break;
+			default:
+				/**
+				 * Prints the input of a field type an add-on registered. The label, help text and wrapper are
+				 * printed by Addonly around it; the input must use the given id and name.
+				 *
+				 * @param array $field Field.
+				 * @param array $args  'id', 'name', 'value' (raw, escape it), 'required' (bool), 'describedby' (id or '').
+				 */
+				do_action(
+					'addonly_render_input',
+					$field,
+					array(
+						'id'          => $id,
+						'name'        => $name,
+						'value'       => is_array( $value ) ? '' : (string) $value,
+						'required'    => (bool) $req,
+						'describedby' => '' !== $field['description'] ? $id . '-desc' : '',
+					)
+				);
+				break;
 		}
 		if ( $choice ) {
 			echo '</fieldset>';
