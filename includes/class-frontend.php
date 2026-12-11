@@ -52,21 +52,23 @@ class Frontend {
 	 * @return string
 	 */
 	public static function loop_url( $url, $product ) {
-		if ( $product instanceof \WC_Product && $product->is_type( 'simple' ) && self::has_fields( $product ) && ! is_product() ) {
-			return $product->get_permalink();
+		if ( $product instanceof \WC_Product && $product->is_type( 'simple' ) && self::has_fields( $product ) ) {
+			// Everywhere a theme links straight to add to cart (shop, related products, sticky bars),
+			// go to the product's options instead. The single product form itself never uses this URL.
+			return $product->get_permalink() . '#addonly-options';
 		}
 		return $url;
 	}
 
 	/**
-	 * Shop pages: "Select options" label for products with options.
+	 * Links that would add to cart directly: "Select options" label for products with options.
 	 *
 	 * @param string      $text    Label.
 	 * @param \WC_Product $product Product.
 	 * @return string
 	 */
 	public static function loop_text( $text, $product ) {
-		if ( $product instanceof \WC_Product && $product->is_type( 'simple' ) && $product->is_purchasable() && $product->is_in_stock() && self::has_fields( $product ) && ! is_product() ) {
+		if ( $product instanceof \WC_Product && $product->is_type( 'simple' ) && $product->is_purchasable() && $product->is_in_stock() && self::has_fields( $product ) ) {
 			return __( 'Select options', 'addonly' );
 		}
 		return $text;
@@ -166,7 +168,7 @@ class Frontend {
 		// WooCommerce's add to cart form has no nonce; values are only echoed back, sanitized in initial_value() and escaped.
 		$posted = isset( $_POST['addonly'] ) && is_array( $_POST['addonly'] ) ? wp_unslash( $_POST['addonly'] ) : null; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 
-		echo '<div class="addonly" data-addonly-form>';
+		echo '<div class="addonly" id="addonly-options" data-addonly-form>';
 		foreach ( $groups as $group ) {
 			$gconf = array(
 				'id'     => $group['id'],
