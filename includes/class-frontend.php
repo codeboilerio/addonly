@@ -298,7 +298,7 @@ class Frontend {
 		switch ( $type ) {
 			case 'text':
 				printf(
-					'<input type="text" class="input-text addonly-input" id="%1$s" name="%2$s" value="%3$s" placeholder="%4$s"%5$s%6$s%7$s>',
+					'<input type="text" class="input-text addonly-input" id="%1$s" name="%2$s" value="%3$s" placeholder="%4$s" autocomplete="off"%5$s%6$s%7$s>',
 					esc_attr( $id ),
 					esc_attr( $name ),
 					esc_attr( $value ),
@@ -310,7 +310,7 @@ class Frontend {
 				break;
 			case 'textarea':
 				printf(
-					'<textarea class="input-text addonly-input" id="%1$s" name="%2$s" rows="3" placeholder="%3$s"%4$s%5$s%6$s>%7$s</textarea>',
+					'<textarea class="input-text addonly-input" id="%1$s" name="%2$s" rows="3" placeholder="%3$s" autocomplete="off"%4$s%5$s%6$s>%7$s</textarea>',
 					esc_attr( $id ),
 					esc_attr( $name ),
 					esc_attr( $field['placeholder'] ),
@@ -322,7 +322,7 @@ class Frontend {
 				break;
 			case 'number':
 				printf(
-					'<input type="number" class="input-text addonly-input" id="%1$s" name="%2$s" value="%3$s" placeholder="%4$s"%5$s%6$s%7$s%8$s%9$s inputmode="decimal">',
+					'<input type="number" class="input-text addonly-input" id="%1$s" name="%2$s" value="%3$s" placeholder="%4$s"%5$s%6$s%7$s%8$s%9$s inputmode="decimal" autocomplete="off">',
 					esc_attr( $id ),
 					esc_attr( $name ),
 					esc_attr( $value ),

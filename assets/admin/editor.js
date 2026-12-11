@@ -43,6 +43,8 @@
 		return prefix + Math.random().toString( 36 ).slice( 2, 8 );
 	}
 
+	var saved = null; // Fields as last loaded or submitted, to warn before leaving with changes.
+
 	function save() {
 		input.value = JSON.stringify( fields );
 	}
@@ -548,4 +550,16 @@
 	syncRules();
 
 	render();
+	saved = input.value;
+	if ( input.form ) {
+		input.form.addEventListener( 'submit', function () {
+			saved = input.value;
+		} );
+	}
+	window.addEventListener( 'beforeunload', function ( e ) {
+		if ( null !== saved && input.value !== saved ) {
+			e.preventDefault();
+			e.returnValue = '';
+		}
+	} );
 }() );
