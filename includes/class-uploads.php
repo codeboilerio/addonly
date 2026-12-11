@@ -69,17 +69,61 @@ class Uploads {
 			return new \WP_Error( 'addonly_upload', sprintf( __( '%1$s: please upload one of these file types: %2$s.', 'addonly' ), $field['label'], implode( ', ', $allowed ) ) );
 		}
 		$sub = gmdate( 'Y/m' );
-		$dir = self::dir() . '/' . $sub;
-		wp_mkdir_p( $dir );
-		$stored = wp_generate_password( 24, false ) . '.' . $ext;
-		// phpcs:ignore Generic.PHP.NoSilencedErrors.Discouraged -- failure handled below.
-		if ( ! is_uploaded_file( $file['tmp_name'] ) || ! @move_uploaded_file( $file['tmp_name'], $dir . '/' . $stored ) ) {
+		self::$target = self::dir() . '/' . $sub;
+		wp_mkdir_p( self::$target );
+
+		if ( ! function_exists( 'wp_handle_upload' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+		}
+		$mimes = array();
+		foreach ( get_allowed_mime_types() as $exts => $mime ) {
+			if ( in_array( $ext, explode( '|', $exts ), true ) ) {
+				$mimes[ $exts ] = $mime;
+			}
+		}
+		$upload         = $file;
+		$upload['name'] = wp_generate_password( 24, false ) . '.' . $ext;
+		$upload['type'] = $check['type'];
+
+		add_filter( 'upload_dir', array( __CLASS__, 'upload_dir' ), 999 );
+		$result = wp_handle_upload(
+			$upload,
+			array(
+				'test_form' => false,
+				'mimes'     => $mimes,
+				'action'    => 'addonly_upload',
+			)
+		);
+		remove_filter( 'upload_dir', array( __CLASS__, 'upload_dir' ), 999 );
+
+		if ( empty( $result['file'] ) || ! empty( $result['error'] ) ) {
 			return new \WP_Error( 'addonly_upload', __( 'The file could not be saved. Please try again.', 'addonly' ) );
 		}
 		return array(
 			'name' => $name,
-			'path' => $sub . '/' . $stored,
+			'path' => $sub . '/' . wp_basename( $result['file'] ),
 		);
+	}
+
+	/**
+	 * Folder the current upload goes to.
+	 *
+	 * @var string
+	 */
+	private static $target = '';
+
+	/**
+	 * Point wp_handle_upload() at our private folder.
+	 *
+	 * @param array $dirs Upload dirs.
+	 * @return array
+	 */
+	public static function upload_dir( $dirs ) {
+		$dirs['path']   = self::$target;
+		$dirs['url']    = '';
+		$dirs['subdir'] = '';
+		$dirs['error']  = false;
+		return $dirs;
 	}
 
 	/**
@@ -101,7 +145,7 @@ class Uploads {
 		}
 		$path = isset( $_GET['file'] ) ? sanitize_text_field( wp_unslash( $_GET['file'] ) ) : '';
 		check_admin_referer( 'addonly_download_' . $path );
-		if ( ! preg_match( '#^\d{4}/\d{2}/[A-Za-z0-9]+\.[a-z0-9]+$#', $path ) ) {
+		if ( ! preg_match( '#^\d{4}/\d{2}/[A-Za-z0-9-]+\.[a-z0-9]+$#', $path ) ) {
 			wp_die( esc_html__( 'File not found.', 'addonly' ), 404 );
 		}
 		$full = self::dir() . '/' . $path;

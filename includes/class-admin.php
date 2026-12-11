@@ -232,8 +232,8 @@ class Admin {
 		echo '</select></div>';
 
 		echo '<div class="cb-field"><label class="cb-label" for="addonly-rule-exclude">' . esc_html__( 'Never show on', 'addonly' ) . ' <span class="cb-opt">' . esc_html__( '(optional)', 'addonly' ) . '</span></label>';
-		echo '<select id="addonly-rule-exclude" class="wc-product-search" multiple="multiple" style="width:100%" name="addonly_rules[exclude][]" data-placeholder="' . esc_attr__( 'Search for a product…', 'addonly' ) . '" data-action="woocommerce_json_search_products">';
-		self::product_options( $rules['exclude'] );
+		echo '<select id="addonly-rule-exclude" class="wc-product-search" multiple="multiple" style="width:100%" name="addonly_rules[except][]" data-placeholder="' . esc_attr__( 'Search for a product…', 'addonly' ) . '" data-action="woocommerce_json_search_products">';
+		self::product_options( $rules['except'] );
 		echo '</select></div>';
 		echo '</div></div>';
 	}

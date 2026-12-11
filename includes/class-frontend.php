@@ -163,8 +163,8 @@ class Frontend {
 		);
 
 		// Values posted back after a failed validation, so customers don't retype everything.
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce's add to cart form has no nonce; values are only echoed back, escaped.
-		$posted = isset( $_POST['addonly'] ) && is_array( $_POST['addonly'] ) ? wp_unslash( $_POST['addonly'] ) : null; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized per field in field_value().
+		// WooCommerce's add to cart form has no nonce; values are only echoed back, sanitized in initial_value() and escaped.
+		$posted = isset( $_POST['addonly'] ) && is_array( $_POST['addonly'] ) ? wp_unslash( $_POST['addonly'] ) : null; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 
 		echo '<div class="addonly" data-addonly-form>';
 		foreach ( $groups as $group ) {

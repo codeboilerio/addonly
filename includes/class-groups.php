@@ -92,7 +92,7 @@ class Groups {
 			'mode'       => $mode,
 			'products'   => isset( $r['products'] ) ? array_values( array_filter( array_map( 'absint', (array) $r['products'] ) ) ) : array(),
 			'categories' => isset( $r['categories'] ) ? array_values( array_filter( array_map( 'absint', (array) $r['categories'] ) ) ) : array(),
-			'exclude'    => isset( $r['exclude'] ) ? array_values( array_filter( array_map( 'absint', (array) $r['exclude'] ) ) ) : array(),
+			'except'    => isset( $r['except'] ) ? array_values( array_filter( array_map( 'absint', (array) $r['except'] ) ) ) : array(),
 		);
 	}
 
@@ -105,7 +105,7 @@ class Groups {
 	 */
 	public static function matches( array $rules, $product ) {
 		$id = $product->get_id();
-		if ( in_array( $id, $rules['exclude'], true ) ) {
+		if ( in_array( $id, $rules['except'], true ) ) {
 			return false;
 		}
 		switch ( $rules['mode'] ) {
