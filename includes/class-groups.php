@@ -23,6 +23,55 @@ class Groups {
 	 */
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'register' ) );
+		add_filter( 'post_updated_messages', array( __CLASS__, 'messages' ) );
+		add_filter( 'bulk_post_updated_messages', array( __CLASS__, 'bulk_messages' ), 10, 2 );
+	}
+
+	/**
+	 * Notices shown after saving a group.
+	 *
+	 * @param array $messages Messages by post type.
+	 * @return array
+	 */
+	public static function messages( $messages ) {
+		$saved                        = __( 'Option group saved.', 'addonly' );
+		$messages[ self::POST_TYPE ] = array(
+			0  => '',
+			1  => __( 'Option group updated.', 'addonly' ),
+			2  => $saved,
+			3  => $saved,
+			4  => __( 'Option group updated.', 'addonly' ),
+			5  => __( 'Option group restored from a revision.', 'addonly' ),
+			6  => __( 'Option group published.', 'addonly' ),
+			7  => $saved,
+			8  => $saved,
+			9  => __( 'Option group scheduled.', 'addonly' ),
+			10 => __( 'Option group draft updated.', 'addonly' ),
+		);
+		return $messages;
+	}
+
+	/**
+	 * Notices shown after bulk actions on the group list.
+	 *
+	 * @param array $messages Messages by post type.
+	 * @param array $counts   Counts by action.
+	 * @return array
+	 */
+	public static function bulk_messages( $messages, $counts ) {
+		$messages[ self::POST_TYPE ] = array(
+			/* translators: %s: number of option groups. */
+			'updated'   => _n( '%s option group updated.', '%s option groups updated.', $counts['updated'], 'addonly' ),
+			/* translators: %s: number of option groups. */
+			'locked'    => _n( '%s option group not updated, somebody is editing it.', '%s option groups not updated, somebody is editing them.', $counts['locked'], 'addonly' ),
+			/* translators: %s: number of option groups. */
+			'deleted'   => _n( '%s option group permanently deleted.', '%s option groups permanently deleted.', $counts['deleted'], 'addonly' ),
+			/* translators: %s: number of option groups. */
+			'trashed'   => _n( '%s option group moved to the Trash.', '%s option groups moved to the Trash.', $counts['trashed'], 'addonly' ),
+			/* translators: %s: number of option groups. */
+			'untrashed' => _n( '%s option group restored from the Trash.', '%s option groups restored from the Trash.', $counts['untrashed'], 'addonly' ),
+		);
+		return $messages;
 	}
 
 	/**
