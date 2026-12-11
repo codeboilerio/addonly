@@ -30,10 +30,12 @@
 .addonly-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--cb-3); }
 .addonly-panel__foot { display: flex; justify-content: flex-end; }
 
-.addonly-options__table { width: 100%; }
+.addonly-options { overflow-x: auto; }
+.addonly-options__table { width: 100%; min-width: 34rem; }
 .addonly-options__table td, .addonly-options__table th { vertical-align: middle; }
 .addonly-options__table .cb-input, .addonly-options__table .cb-native-select { min-width: 0; width: 100%; }
-.addonly-options__table th:first-child { width: 34%; }
+.addonly-options__table th:first-child { width: 30%; }
+.addonly-options__table td .cb-native-select { min-width: 9.5rem; }
 .addonly-price-in { max-width: 7rem; }
 .addonly-center { text-align: center; }
 .addonly-color { width: 44px; height: 36px; padding: 2px; border: 1px solid var(--cb-line-2); border-radius: var(--cb-r-sm); background: var(--cb-surface); cursor: pointer; }

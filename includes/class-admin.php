@@ -102,6 +102,7 @@ class Admin {
 					'price'          => __( 'Price', 'addonly' ),
 					'priceType'      => __( 'Price type', 'addonly' ),
 					'priceOnce'      => __( 'Charge once per order line, not per item', 'addonly' ),
+					'oncePerLine'    => __( 'once per line', 'addonly' ),
 					'priceTypes'     => array(
 						'none'     => __( 'No charge', 'addonly' ),
 						'flat'     => __( 'Flat amount', 'addonly' ),

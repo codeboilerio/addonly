@@ -201,7 +201,8 @@
 			return '';
 		}
 		var amount = f.price_type === 'percent' ? parseFloat( f.price ) + '%' : money( f.price );
-		return '+' + amount + ( f.price_type === 'per_char' || f.price_type === 'per_unit' ? ' · ' + t.priceTypes[ f.price_type ].toLowerCase() : '' );
+		var unit = f.price_type === 'per_char' || f.price_type === 'per_unit' ? ' · ' + t.priceTypes[ f.price_type ].toLowerCase() : '';
+		return '+' + amount + unit + ( f.price_once ? ' · ' + t.oncePerLine : '' );
 	}
 
 	/* ---------- rendering ---------- */
