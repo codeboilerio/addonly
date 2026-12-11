@@ -29,6 +29,6 @@ sold on [codeboiler.io](https://codeboiler.io).
 
 ## License
 
-GPL-2.0-or-later. See [LICENSE.md](LICENSE.md).
+GPL-2.0-or-later. See [LICENSE](LICENSE).
 
 Made by [Codeboiler](https://codeboiler.io).

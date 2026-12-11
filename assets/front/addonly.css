@@ -1,0 +1,54 @@
+/* Addonly product page fields. Inherits the theme's fonts and colours; only spacing and swatches are ours. */
+.addonly {
+	--addonly-gap: 1rem;
+	--addonly-radius: 8px;
+	--addonly-line: rgba(0, 0, 0, 0.18);
+	--addonly-accent: currentColor;
+	margin: 0 0 1.5rem;
+	display: grid;
+	gap: var(--addonly-gap);
+	width: 100%;
+	clear: both;
+}
+.addonly-group { display: grid; gap: var(--addonly-gap); }
+.addonly-field[hidden], .addonly-totals[hidden] { display: none !important; }
+.addonly-fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.addonly-label { display: block; font-weight: 600; margin: 0 0 0.4rem; padding: 0; }
+.addonly-label .required { text-decoration: none; border: 0; margin-left: 0.15em; }
+.addonly-price { font-weight: 400; opacity: 0.8; white-space: nowrap; }
+.addonly-desc, .addonly-hint { font-size: 0.875em; opacity: 0.8; margin: -0.2rem 0 0.5rem; }
+.addonly-hint { margin: 0.35rem 0 0; }
+.addonly-heading { font-weight: 700; font-size: 1.1em; margin: 0.25rem 0 0; }
+.addonly-input:not([type=file]) { width: 100%; max-width: 100%; box-sizing: border-box; min-height: 2.75rem; }
+textarea.addonly-input { min-height: 5rem; }
+
+.addonly-choices { display: grid; gap: 0.5rem; }
+.addonly-choice { display: flex; align-items: center; gap: 0.6rem; cursor: pointer; min-height: 2.25rem; margin: 0; font-weight: 400; }
+.addonly-choice input { margin: 0; flex: none; width: 1.1rem; height: 1.1rem; }
+
+/* Swatches: the native radio stays in the accessibility tree, visually replaced by the swatch. */
+.addonly-choices--color_swatch, .addonly-choices--image_swatch { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.addonly-choices--color_swatch .addonly-choice, .addonly-choices--image_swatch .addonly-choice { flex-direction: column; gap: 0.35rem; position: relative; text-align: center; }
+.addonly-choices--color_swatch input, .addonly-choices--image_swatch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.addonly-swatch {
+	display: block; width: 2.5rem; height: 2.5rem; border-radius: 50%;
+	background: var(--addonly-swatch, #ccc);
+	box-shadow: inset 0 0 0 1px var(--addonly-line);
+	outline: 2px solid transparent; outline-offset: 3px;
+	transition: outline-color 0.15s ease;
+}
+.addonly-swatch--image { width: 4rem; height: 4rem; border-radius: var(--addonly-radius); overflow: hidden; background: transparent; }
+.addonly-swatch--image img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.addonly-choice input:checked + .addonly-swatch { outline-color: var(--addonly-accent); }
+.addonly-choice input:focus-visible + .addonly-swatch { outline-color: var(--addonly-accent); outline-style: dashed; }
+.addonly-choices--color_swatch .addonly-choice__text, .addonly-choices--image_swatch .addonly-choice__text { font-size: 0.85em; max-width: 5.5rem; line-height: 1.25; }
+.addonly-choices--color_swatch .addonly-price, .addonly-choices--image_swatch .addonly-price { display: block; }
+
+.addonly-totals { border-top: 1px solid var(--addonly-line); padding-top: 0.75rem; display: grid; gap: 0.25rem; }
+.addonly-totals__row { display: flex; justify-content: space-between; gap: 1rem; }
+.addonly-totals__row--total { font-weight: 700; }
+.addonly-field.is-hidden { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+	.addonly-swatch { transition: none; }
+}
