@@ -22,6 +22,22 @@
 		fields = [];
 	}
 	var open = {};
+	var objKeys = new WeakMap();
+	var keySeq = 0;
+
+	/* A stable key per state object and property, so focus can be put back after a redraw. */
+	function focusKey( obj, key ) {
+		if ( ! objKeys.has( obj ) ) {
+			keySeq++;
+			objKeys.set( obj, 'k' + keySeq );
+		}
+		return objKeys.get( obj ) + ':' + key;
+	}
+
+	function money( v ) {
+		var n = parseFloat( v ) || 0;
+		return cfg.currency + n.toFixed( cfg.decimals === undefined ? 2 : cfg.decimals );
+	}
 
 	function uid( prefix ) {
 		return prefix + Math.random().toString( 36 ).slice( 2, 8 );
@@ -117,8 +133,8 @@
 	function textField( obj, key, label, opts ) {
 		opts = opts || {};
 		var id = uid( 'af-' );
-		var attrs = { class: 'cb-input', id: id, type: opts.type || 'text', value: obj[ key ] === undefined || obj[ key ] === null ? '' : obj[ key ], placeholder: opts.placeholder || null, step: opts.step || null, min: opts.min, inputmode: opts.inputmode || null };
-		var inp = opts.multiline ? el( 'textarea', { class: 'cb-textarea', id: id, rows: '2' } ) : el( 'input', attrs );
+		var attrs = { class: 'cb-input', id: id, 'data-fk': focusKey( obj, key ), type: opts.type || 'text', value: obj[ key ] === undefined || obj[ key ] === null ? '' : obj[ key ], placeholder: opts.placeholder || null, step: opts.step || null, min: opts.min, inputmode: opts.inputmode || null };
+		var inp = opts.multiline ? el( 'textarea', { class: 'cb-textarea', id: id, rows: '2', 'data-fk': focusKey( obj, key ) } ) : el( 'input', attrs );
 		if ( opts.multiline ) {
 			inp.value = obj[ key ] || '';
 		}
@@ -137,7 +153,7 @@
 	}
 
 	function checkField( obj, key, label, onChange ) {
-		var inp = el( 'input', { type: 'checkbox', checked: !! obj[ key ] } );
+		var inp = el( 'input', { type: 'checkbox', checked: !! obj[ key ], 'data-fk': focusKey( obj, key ) } );
 		inp.addEventListener( 'change', function () {
 			obj[ key ] = inp.checked;
 			save();
@@ -150,7 +166,7 @@
 
 	function selectField( obj, key, label, choices, onChange, bare ) {
 		var id = uid( 'af-' );
-		var sel = el( 'select', { class: 'cb-native-select', id: id, 'aria-label': bare ? label : null } );
+		var sel = el( 'select', { class: 'cb-native-select', id: id, 'data-fk': focusKey( obj, key ), 'aria-label': bare ? label : null } );
 		choices.forEach( function ( c ) {
 			var o = el( 'option', { value: c[ 0 ], text: c[ 1 ] } );
 			if ( String( obj[ key ] ) === String( c[ 0 ] ) ) {
@@ -176,12 +192,15 @@
 	function priceSummary( f ) {
 		if ( isChoice( f ) ) {
 			var priced = ( f.options || [] ).filter( function ( o ) { return o.price_type !== 'none' && parseFloat( o.price ) > 0; } ).length;
-			return priced ? priced + ' × ' + t.price.toLowerCase() : '';
+			if ( ! priced ) {
+				return '';
+			}
+			return ( priced === 1 ? t.pricedChoice : t.pricedChoices ).replace( '%d', priced );
 		}
 		if ( ! f.price_type || f.price_type === 'none' || ! ( parseFloat( f.price ) > 0 ) ) {
 			return '';
 		}
-		var amount = f.price_type === 'percent' ? f.price + '%' : cfg.currency + f.price;
+		var amount = f.price_type === 'percent' ? parseFloat( f.price ) + '%' : money( f.price );
 		return '+' + amount + ( f.price_type === 'per_char' || f.price_type === 'per_unit' ? ' · ' + t.priceTypes[ f.price_type ].toLowerCase() : '' );
 	}
 
@@ -189,6 +208,8 @@
 
 	function render() {
 		save();
+		var active = document.activeElement;
+		var restore = active && root.contains( active ) ? active.getAttribute( 'data-fk' ) : null;
 		root.textContent = '';
 		var list = el( 'ol', { class: 'addonly-list', 'aria-label': t.options } );
 		if ( ! fields.length ) {
@@ -201,6 +222,12 @@
 			root.appendChild( list );
 		}
 		root.appendChild( renderAddBar() );
+		if ( restore ) {
+			var again = root.querySelector( '[data-fk="' + restore + '"]' );
+			if ( again ) {
+				again.focus();
+			}
+		}
 	}
 
 	function renderAddBar() {

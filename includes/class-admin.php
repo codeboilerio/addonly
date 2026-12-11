@@ -81,6 +81,7 @@ class Admin {
 				'types'    => $types,
 				'icons'    => $kit . 'icons.svg',
 				'currency' => html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES ),
+				'decimals' => wc_get_price_decimals(),
 				'i18n'     => array(
 					'addField'       => __( 'Add field', 'addonly' ),
 					'noFields'       => __( 'No fields yet. Pick a field type and add your first field.', 'addonly' ),
@@ -145,6 +146,10 @@ class Admin {
 					'remove'         => __( 'Remove', 'addonly' ),
 					'confirmDelete'  => __( 'Delete this field? Orders already placed keep their values.', 'addonly' ),
 					'copy'           => __( 'copy', 'addonly' ),
+					/* translators: %d: number of choices that carry a price. */
+					'pricedChoice'   => __( '%d priced choice', 'addonly' ),
+					/* translators: %d: number of choices that carry a price. */
+					'pricedChoices'  => __( '%d priced choices', 'addonly' ),
 					'perChoice'      => __( 'Prices are set on each choice below.', 'addonly' ),
 					'choiceLabelReq' => __( 'Choices without a label are not saved.', 'addonly' ),
 				),
