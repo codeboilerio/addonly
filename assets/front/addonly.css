@@ -21,6 +21,7 @@
 .addonly-heading { font-weight: 700; font-size: 1.1em; margin: 0.25rem 0 0; }
 .addonly-input:not([type=file]) { width: 100%; max-width: 100%; box-sizing: border-box; min-height: 2.75rem; }
 textarea.addonly-input { min-height: 5rem; }
+select.addonly-input { font: inherit; }
 
 .addonly-choices { display: grid; gap: 0.5rem; }
 .addonly-choice { display: flex; align-items: center; gap: 0.6rem; cursor: pointer; min-height: 2.25rem; margin: 0; font-weight: 400; }
