@@ -40,7 +40,7 @@ class Cart {
 	 * Hooks.
 	 */
 	public static function init() {
-		add_filter( 'woocommerce_add_to_cart_validation', array( __CLASS__, 'validate' ), 10, 4 );
+		add_filter( 'woocommerce_add_to_cart_validation', array( __CLASS__, 'validate' ), 10, 6 );
 		add_filter( 'woocommerce_add_cart_item_data', array( __CLASS__, 'add_cart_item_data' ), 10, 3 );
 		add_action( 'woocommerce_before_calculate_totals', array( __CLASS__, 'apply_prices' ), 20 );
 		add_action( 'woocommerce_cart_calculate_fees', array( __CLASS__, 'once_fees' ) );
@@ -254,15 +254,20 @@ class Cart {
 	/**
 	 * Add to cart validation.
 	 *
-	 * @param bool $passed       Passed so far.
-	 * @param int  $product_id   Product id.
-	 * @param int  $quantity     Quantity.
-	 * @param int  $variation_id Variation id.
+	 * @param bool  $passed         Passed so far.
+	 * @param int   $product_id     Product id.
+	 * @param int   $quantity       Quantity.
+	 * @param int   $variation_id   Variation id.
+	 * @param array $variations     Variation attributes.
+	 * @param array $cart_item_data Cart item data (set when ordering again).
 	 * @return bool
 	 */
-	public static function validate( $passed, $product_id, $quantity, $variation_id = 0 ) {
+	public static function validate( $passed, $product_id, $quantity, $variation_id = 0, $variations = array(), $cart_item_data = array() ) {
 		if ( ! $passed ) {
 			return $passed;
+		}
+		if ( is_array( $cart_item_data ) && isset( $cart_item_data['addonly'] ) ) {
+			return $passed; // Order again: the options come from the earlier order, not from a form.
 		}
 		$result = self::collect( $product_id );
 		foreach ( $result['entries'] as $i => $entry ) {
