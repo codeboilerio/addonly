@@ -97,7 +97,7 @@ class Schema {
 			'price'       => self::money( $field, 'price' ),
 			'price_once'  => ! empty( $field['price_once'] ),
 			'file_types'  => self::file_types( isset( $field['file_types'] ) ? $field['file_types'] : '' ),
-			'file_max_mb' => isset( $field['file_max_mb'] ) && is_numeric( $field['file_max_mb'] ) ? max( 0.1, min( 512, (float) $field['file_max_mb'] ) ) : 5,
+			'file_max_mb' => isset( $field['file_max_mb'] ) && is_numeric( $field['file_max_mb'] ) ? (float) max( 0.1, min( 512.0, (float) $field['file_max_mb'] ) ) : 5,
 			'options'     => array(),
 			'conditions'  => self::conditions( isset( $field['conditions'] ) ? $field['conditions'] : array() ),
 		);
@@ -112,8 +112,8 @@ class Schema {
 				if ( '' === $label ) {
 					continue;
 				}
-				$oid  = isset( $o['id'] ) ? self::key( $o['id'] ) : '';
-				$ptyp = isset( $o['price_type'] ) ? self::key( $o['price_type'] ) : 'none';
+				$oid            = isset( $o['id'] ) ? self::key( $o['id'] ) : '';
+				$ptyp           = isset( $o['price_type'] ) ? self::key( $o['price_type'] ) : 'none';
 				$f['options'][] = array(
 					'id'         => '' !== $oid ? $oid : 'o' . $i,
 					'label'      => $label,

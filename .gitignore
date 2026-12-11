@@ -21,3 +21,4 @@ Icon?
 *.log
 .idea/
 .vscode/
+/composer.lock

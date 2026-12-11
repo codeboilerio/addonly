@@ -192,8 +192,8 @@ class Frontend {
 			);
 			echo '<div class="addonly-group" data-group="' . esc_attr( $group['id'] ) . '">';
 			foreach ( $group['fields'] as $field ) {
-				$field['group'] = $group['id'];
-				$key            = Groups::input_key( $field );
+				$field['group']    = $group['id'];
+				$key               = Groups::input_key( $field );
 				$gconf['fields'][] = array(
 					'id'         => $field['id'],
 					'key'        => $key,
@@ -244,7 +244,7 @@ class Frontend {
 			/* translators: %s: price label such as "+$5.00". */
 			$label = sprintf( __( '%s once', 'addonly' ), $label );
 		}
-		$req   = $field['required'];
+		$req = $field['required'];
 
 		/**
 		 * Lets add-ons render their own field types. Return true when the field was rendered.
@@ -394,7 +394,15 @@ class Frontend {
 					if ( 'color_swatch' === $type ) {
 						$swatch = '<span class="addonly-swatch" style="--addonly-swatch:' . esc_attr( $o['color'] ? $o['color'] : '#cccccc' ) . '" aria-hidden="true"></span>';
 					} elseif ( 'image_swatch' === $type ) {
-						$img    = $o['image_id'] ? wp_get_attachment_image( $o['image_id'], 'thumbnail', false, array( 'alt' => '', 'class' => 'addonly-swatch-img' ) ) : '';
+						$img    = $o['image_id'] ? wp_get_attachment_image(
+							$o['image_id'],
+							'thumbnail',
+							false,
+							array(
+								'alt'   => '',
+								'class' => 'addonly-swatch-img',
+							)
+						) : '';
 						$swatch = '<span class="addonly-swatch addonly-swatch--image" aria-hidden="true">' . $img . '</span>';
 					}
 					printf(

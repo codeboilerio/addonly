@@ -489,7 +489,7 @@ class Cart {
 	 * @param \WC_Order_Item_Product $item    Item.
 	 */
 	public static function admin_file_links( $item_id, $item ) {
-		if ( ! $item instanceof \WC_Order_Item_Product || ! current_user_can( 'edit_shop_orders' ) ) {
+		if ( ! $item instanceof \WC_Order_Item_Product || ! current_user_can( 'edit_shop_orders' ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- WooCommerce capability.
 			return;
 		}
 		$saved = $item->get_meta( '_addonly' );

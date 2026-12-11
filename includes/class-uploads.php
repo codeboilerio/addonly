@@ -68,7 +68,7 @@ class Uploads {
 			/* translators: 1: field label, 2: list of allowed file types. */
 			return new \WP_Error( 'addonly_upload', sprintf( __( '%1$s: please upload one of these file types: %2$s.', 'addonly' ), $field['label'], implode( ', ', $allowed ) ) );
 		}
-		$sub = gmdate( 'Y/m' );
+		$sub          = gmdate( 'Y/m' );
 		self::$target = self::dir() . '/' . $sub;
 		wp_mkdir_p( self::$target );
 
@@ -149,7 +149,7 @@ class Uploads {
 	 * Stream a stored file to a shop manager.
 	 */
 	public static function download() {
-		if ( ! current_user_can( 'edit_shop_orders' ) ) {
+		if ( ! current_user_can( 'edit_shop_orders' ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- WooCommerce capability.
 			wp_die( esc_html__( 'You are not allowed to download this file.', 'addonly' ), 403 );
 		}
 		$path = isset( $_GET['file'] ) ? sanitize_text_field( wp_unslash( $_GET['file'] ) ) : '';

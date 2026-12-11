@@ -53,7 +53,7 @@ class Product_Tab {
 			array(
 				'post_type'      => Groups::POST_TYPE,
 				'post_status'    => 'publish',
-				'posts_per_page' => 200,
+				'posts_per_page' => 200, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- a shop has few option groups; capped at 200.
 				'orderby'        => 'title',
 				'order'          => 'ASC',
 			)

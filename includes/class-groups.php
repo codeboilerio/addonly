@@ -34,7 +34,7 @@ class Groups {
 	 * @return array
 	 */
 	public static function messages( $messages ) {
-		$saved                        = __( 'Option group saved.', 'addonly' );
+		$saved                       = __( 'Option group saved.', 'addonly' );
 		$messages[ self::POST_TYPE ] = array(
 			0  => '',
 			1  => __( 'Option group updated.', 'addonly' ),
@@ -141,7 +141,7 @@ class Groups {
 			'mode'       => $mode,
 			'products'   => isset( $r['products'] ) ? array_values( array_filter( array_map( 'absint', (array) $r['products'] ) ) ) : array(),
 			'categories' => isset( $r['categories'] ) ? array_values( array_filter( array_map( 'absint', (array) $r['categories'] ) ) ) : array(),
-			'except'    => isset( $r['except'] ) ? array_values( array_filter( array_map( 'absint', (array) $r['except'] ) ) ) : array(),
+			'except'     => isset( $r['except'] ) ? array_values( array_filter( array_map( 'absint', (array) $r['except'] ) ) ) : array(),
 		);
 	}
 
@@ -200,7 +200,7 @@ class Groups {
 				array(
 					'post_type'        => self::POST_TYPE,
 					'post_status'      => 'publish',
-					'posts_per_page'   => 200,
+					'posts_per_page'   => 200, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- a shop has few option groups; capped at 200.
 					'orderby'          => array(
 						'menu_order' => 'ASC',
 						'ID'         => 'ASC',
