@@ -23,6 +23,7 @@ class Frontend {
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ) );
 		add_filter( 'woocommerce_product_add_to_cart_url', array( __CLASS__, 'loop_url' ), 20, 2 );
 		add_filter( 'woocommerce_product_add_to_cart_text', array( __CLASS__, 'loop_text' ), 20, 2 );
+		add_filter( 'woocommerce_product_add_to_cart_description', array( __CLASS__, 'loop_description' ), 20, 2 );
 		add_filter( 'woocommerce_product_supports', array( __CLASS__, 'loop_ajax' ), 20, 3 );
 	}
 
@@ -58,6 +59,21 @@ class Frontend {
 			return $product->get_permalink() . '#addonly-options';
 		}
 		return $url;
+	}
+
+	/**
+	 * Screen reader label for those links.
+	 *
+	 * @param string      $text    Label.
+	 * @param \WC_Product $product Product.
+	 * @return string
+	 */
+	public static function loop_description( $text, $product ) {
+		if ( $product instanceof \WC_Product && $product->is_type( 'simple' ) && $product->is_purchasable() && $product->is_in_stock() && self::has_fields( $product ) ) {
+			/* translators: %s: product name. */
+			return sprintf( __( 'Select options for &ldquo;%s&rdquo;', 'addonly' ), $product->get_name() );
+		}
+		return $text;
 	}
 
 	/**
