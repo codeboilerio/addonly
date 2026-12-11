@@ -116,4 +116,18 @@ final class SchemaTest extends TestCase {
 		$out = Schema::sanitize_fields( array( array( 'id' => 'f', 'type' => 'file', 'file_max_mb' => '9999' ) ) );
 		$this->assertSame( 512.0, $out[0]['file_max_mb'] );
 	}
+
+	public function test_outside_targets_are_kept() {
+		$out = Schema::sanitize_fields(
+			array(
+				array(
+					'id'         => 'a',
+					'type'       => 'text',
+					'conditions' => array( 'enabled' => true, 'rules' => array( array( 'field' => '@Attr:PA_Size<x>', 'op' => 'is', 'value' => 'l' ) ) ),
+				),
+			)
+		);
+		$this->assertTrue( $out[0]['conditions']['enabled'] );
+		$this->assertSame( '@attr:pa_sizex', $out[0]['conditions']['rules'][0]['field'] );
+	}
 }

@@ -192,9 +192,9 @@ class Frontend {
 			);
 			echo '<div class="addonly-group" data-group="' . esc_attr( $group['id'] ) . '">';
 			foreach ( $group['fields'] as $field ) {
-				$field['group']    = $group['id'];
-				$key               = Groups::input_key( $field );
-				$gconf['fields'][] = array(
+				$field['group'] = $group['id'];
+				$key            = Groups::input_key( $field );
+				$data           = array(
 					'id'         => $field['id'],
 					'key'        => $key,
 					'type'       => $field['type'],
@@ -214,6 +214,14 @@ class Frontend {
 					),
 					'conditions' => $field['conditions'],
 				);
+				/**
+				 * Filters what the product page script gets for one field. Add-ons add their own settings here.
+				 *
+				 * @param array       $data    Field data.
+				 * @param array       $field   Field.
+				 * @param \WC_Product $product Product.
+				 */
+				$gconf['fields'][] = apply_filters( 'addonly_field_script_data', $data, $field, $product );
 				self::render_field( $field, $key, $ratio, null === $posted ? null : ( isset( $posted[ $key ] ) ? $posted[ $key ] : '' ) );
 			}
 			echo '</div>';

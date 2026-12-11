@@ -72,4 +72,14 @@ final class ConditionsTest extends TestCase {
 		);
 		$this->assertArrayHasKey( 'late', Conditions::visible( $fields, array( 'first' => '3' ) ) );
 	}
+
+	public function test_outside_targets_ask_the_filter() {
+		$GLOBALS['addonly_test_filters']['addonly_condition_value'] = static function ( $value, $target ) {
+			return '@attr:pa_size' === $target ? 'large' : $value;
+		};
+		$fields = array( $this->field( 'x', array( array( 'field' => '@attr:pa_size', 'op' => 'is', 'value' => 'large' ) ) ) );
+		$this->assertArrayHasKey( 'x', Conditions::visible( $fields, array() ) );
+		$GLOBALS['addonly_test_filters'] = array();
+		$this->assertArrayNotHasKey( 'x', Conditions::visible( $fields, array() ) );
+	}
 }

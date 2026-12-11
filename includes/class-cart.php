@@ -72,7 +72,11 @@ class Cart {
 			return $out;
 		}
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- WooCommerce's add to cart form has no nonce; every value is sanitized and checked below.
-		$posted = isset( $_POST['addonly'] ) && is_array( $_POST['addonly'] ) ? wp_unslash( $_POST['addonly'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized per field in clean_value().
+		$posted              = isset( $_POST['addonly'] ) && is_array( $_POST['addonly'] ) ? wp_unslash( $_POST['addonly'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized per field in clean_value().
+		Conditions::$context = array(
+			'product_id'   => (int) $product_id,
+			'variation_id' => isset( $_POST['variation_id'] ) ? absint( wp_unslash( $_POST['variation_id'] ) ) : 0,
+		);
 		// phpcs:enable
 
 		foreach ( $groups as $group ) {
@@ -327,7 +331,7 @@ class Cart {
 		$priced = array();
 		foreach ( $entries as $e ) {
 			$priced[] = array(
-				'price' => Pricing::field( $e['field'], $e['value'], $base ),
+				'price' => Pricing::field( $e['field'], $e['value'], $base, array( 'entries' => $entries ) ),
 				'once'  => ! empty( $e['once'] ),
 			);
 		}
@@ -425,7 +429,7 @@ class Cart {
 		foreach ( $item['addonly'] as $e ) {
 			$value = self::display_value( $e );
 			if ( $show && isset( $item['data'] ) ) {
-				$price = Pricing::field( $e['field'], $e['value'], $base );
+				$price = Pricing::field( $e['field'], $e['value'], $base, array( 'entries' => $item['addonly'] ) );
 				if ( $price > 0 ) {
 					$value .= ' (+' . wp_strip_all_tags( wc_price( wc_get_price_to_display( $item['data'], array( 'price' => $price ) ) ) ) . ( ! empty( $e['once'] ) ? ' ' . __( 'once', 'addonly' ) : '' ) . ')';
 				}
@@ -454,7 +458,7 @@ class Cart {
 		$keep = array();
 		foreach ( $values['addonly'] as $e ) {
 			$item->add_meta_data( $e['label'], self::display_value( $e ) );
-			$e['price'] = $base ? Pricing::field( $e['field'], $e['value'], $base ) : null;
+			$e['price'] = $base ? Pricing::field( $e['field'], $e['value'], $base, array( 'entries' => $values['addonly'] ) ) : null;
 			$keep[]     = $e;
 		}
 		$item->add_meta_data( '_addonly', $keep, true );

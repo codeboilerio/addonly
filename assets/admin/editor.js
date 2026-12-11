@@ -39,6 +39,22 @@
 		return cfg.currency + n.toFixed( cfg.decimals === undefined ? 2 : cfg.decimals );
 	}
 
+	/*
+	 * Add-ons extend the editor by pushing objects onto window.addonlyEditorAddons:
+	 *   panel( field, api ) returns { title, kids } (or null) to add a section to a field's panel;
+	 *   targets( field, api ) returns outside condition targets: [ { id: '@…', label, options: [ { id, label } ] } ];
+	 *   summary( field, api ) returns the price summary shown on the field's row, or null for the default.
+	 * Price types listed in addonlyEditor.noAmountPriceTypes hide the amount input.
+	 * api: { el, textField, selectField, checkField, section, save, render, fields, t, cfg }.
+	 */
+	function addons() {
+		return window.addonlyEditorAddons || [];
+	}
+
+	function api() {
+		return { el: el, textField: textField, selectField: selectField, checkField: checkField, section: section, save: save, render: render, fields: function () { return fields; }, t: t, cfg: cfg };
+	}
+
 	function uid( prefix ) {
 		return prefix + Math.random().toString( 36 ).slice( 2, 8 );
 	}
@@ -192,6 +208,15 @@
 	/* ---------- summaries ---------- */
 
 	function priceSummary( f ) {
+		var custom = null;
+		addons().forEach( function ( a ) {
+			if ( null === custom && a.summary ) {
+				custom = a.summary( f, api() );
+			}
+		} );
+		if ( typeof custom === 'string' ) {
+			return custom;
+		}
 		if ( isChoice( f ) ) {
 			var priced = ( f.options || [] ).filter( function ( o ) { return o.price_type !== 'none' && parseFloat( o.price ) > 0; } ).length;
 			if ( ! priced ) {
@@ -354,6 +379,13 @@
 			panel.appendChild( section( t.options, [ renderOptions( f ) ] ) );
 		}
 
+		addons().forEach( function ( a ) {
+			var extra = a.panel ? a.panel( f, api() ) : null;
+			if ( extra && extra.kids && extra.kids.length ) {
+				panel.appendChild( section( extra.title, extra.kids ) );
+			}
+		} );
+
 		if ( type.kind !== 'display' ) {
 			var priceKids = [];
 			if ( type.kind === 'choice' ) {
@@ -361,7 +393,8 @@
 			} else {
 				var pt = type.pricing.map( function ( p ) { return [ p, t.priceTypes[ p ] || p ]; } );
 				var amount = textField( f, 'price', t.price, { type: 'number', step: '0.01', min: '0', inputmode: 'decimal', onInput: refreshPrice } );
-				var row = el( 'div', { class: 'cb-fields-2' }, [ selectField( f, 'price_type', t.priceType, pt, function () { render(); } ), f.price_type && f.price_type !== 'none' ? amount : null ] );
+				var noAmount = cfg.noAmountPriceTypes || [ 'none' ];
+				var row = el( 'div', { class: 'cb-fields-2' }, [ selectField( f, 'price_type', t.priceType, pt, function () { render(); } ), f.price_type && noAmount.indexOf( f.price_type ) === -1 ? amount : null ] );
 				priceKids.push( row );
 			}
 			priceKids.push( checkField( f, 'price_once', t.priceOnce ) );
@@ -480,17 +513,24 @@
 		f.conditions = f.conditions || { enabled: false, action: 'show', match: 'all', rules: [] };
 		var c = f.conditions;
 		var others = fields.filter( function ( o ) { return o.id !== f.id && typeOf( o ).kind !== 'display'; } );
+		var outside = [];
+		addons().forEach( function ( a ) {
+			if ( a.targets ) {
+				outside = outside.concat( a.targets( f, api() ) || [] );
+			}
+		} );
+		var targetList = others.map( function ( o ) { return [ o.id, o.label || t.untitled ]; } ).concat( outside.map( function ( o ) { return [ o.id, o.label ]; } ) );
 		var box = el( 'div', { class: 'addonly-cond' } );
 		box.appendChild( checkField( c, 'enabled', t.useConditions, function () {
-			if ( c.enabled && ! c.rules.length && others.length ) {
-				c.rules.push( { field: others[ 0 ].id, op: 'is', value: '' } );
+			if ( c.enabled && ! c.rules.length && targetList.length ) {
+				c.rules.push( { field: targetList[ 0 ][ 0 ], op: 'is', value: '' } );
 			}
 			render();
 		} ) );
 		if ( ! c.enabled ) {
 			return box;
 		}
-		if ( ! others.length ) {
+		if ( ! targetList.length ) {
 			box.appendChild( el( 'p', { class: 'cb-hint', text: t.noOtherFields } ) );
 			return box;
 		}
@@ -502,12 +542,13 @@
 		] ) );
 		var rules = el( 'ul', { class: 'addonly-cond__rules' } );
 		c.rules.forEach( function ( r, ri ) {
-			var target = fields.filter( function ( o ) { return o.id === r.field; } )[ 0 ];
-			var fieldSel = selectField( r, 'field', t.label, others.map( function ( o ) { return [ o.id, o.label || t.untitled ]; } ), function () { r.value = ''; render(); }, true );
+			var target = fields.filter( function ( o ) { return o.id === r.field; } )[ 0 ] || outside.filter( function ( o ) { return o.id === r.field; } )[ 0 ];
+			var targetHasChoices = target && ( target.id.charAt( 0 ) === '@' ? !! ( target.options && target.options.length ) : isChoice( target ) );
+			var fieldSel = selectField( r, 'field', t.label, targetList, function () { r.value = ''; render(); }, true );
 			var opSel = selectField( r, 'op', t.conditions, Object.keys( t.ops ).map( function ( k ) { return [ k, t.ops[ k ] ]; } ), function () { render(); }, true );
 			var valueEl = null;
 			if ( r.op !== 'empty' && r.op !== 'not_empty' ) {
-				if ( target && isChoice( target ) && ( r.op === 'is' || r.op === 'is_not' ) ) {
+				if ( targetHasChoices && ( r.op === 'is' || r.op === 'is_not' ) ) {
 					var opts = ( target.options || [] ).map( function ( o ) { return [ o.id, o.label || t.untitled ]; } );
 					if ( ! r.value && opts.length ) {
 						r.value = opts[ 0 ][ 0 ];
@@ -529,7 +570,7 @@
 		} );
 		box.appendChild( rules );
 		box.appendChild( el( 'button', { type: 'button', class: 'cb-btn cb-btn--ghost cb-btn--sm', on: { click: function () {
-			c.rules.push( { field: others[ 0 ].id, op: 'is', value: '' } );
+			c.rules.push( { field: targetList[ 0 ][ 0 ], op: 'is', value: '' } );
 			render();
 		} } }, [ icon( 'cb-plus' ), t.addRule ] ) );
 		return box;

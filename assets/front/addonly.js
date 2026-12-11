@@ -5,6 +5,16 @@
 ( function ( $ ) {
 	'use strict';
 
+	/*
+	 * Add-ons extend the page by pushing objects onto window.addonlyExtensions:
+	 *   price( amount, field, value, base, ctx ) returns the field's price;
+	 *   value( target, ctx ) returns the value of an outside condition target ("@...").
+	 * ctx: { form, values (field id => value, this group), fields (this group), qty, visible (once known) }.
+	 */
+	function extensions() {
+		return window.addonlyExtensions || [];
+	}
+
 	function test( op, value, expected ) {
 		var list = Array.isArray( value ) ? value.map( String ) : ( value === '' || value == null ? [] : [ String( value ) ] );
 		var empty = list.length === 0;
@@ -21,26 +31,31 @@
 		}
 	}
 
-	function fieldVisible( f, values, visible ) {
+	function fieldVisible( f, values, visible, ctx ) {
 		var c = f.conditions || {};
 		if ( ! c.enabled || ! c.rules || ! c.rules.length ) {
 			return true;
 		}
 		var results = c.rules.map( function ( r ) {
-			var v = visible[ r.field ] && values.hasOwnProperty( r.field ) ? values[ r.field ] : '';
+			var v;
+			if ( String( r.field ).charAt( 0 ) === '@' ) {
+				v = extensions().reduce( function ( acc, e ) { return e.value ? e.value( r.field, ctx, acc ) : acc; }, '' );
+			} else {
+				v = visible[ r.field ] && values.hasOwnProperty( r.field ) ? values[ r.field ] : '';
+			}
 			return test( r.op, v, r.value );
 		} );
 		var met = c.match === 'any' ? results.indexOf( true ) !== -1 : results.indexOf( false ) === -1;
 		return c.action === 'hide' ? ! met : met;
 	}
 
-	function visibleMap( fields, values ) {
+	function visibleMap( fields, values, ctx ) {
 		var visible = {};
 		fields.forEach( function ( f ) { visible[ f.id ] = true; } );
 		for ( var i = 0; i <= fields.length; i++ ) {
 			var changed = false;
 			fields.forEach( function ( f ) {
-				var now = fieldVisible( f, values, visible );
+				var now = fieldVisible( f, values, visible, ctx );
 				if ( now !== visible[ f.id ] ) {
 					visible[ f.id ] = now;
 					changed = true;
@@ -64,7 +79,7 @@
 		}
 	}
 
-	function fieldPrice( f, value, base ) {
+	function basePrice( f, value, base ) {
 		if ( f.options && f.options.length ) {
 			var chosen = Array.isArray( value ) ? value : ( value ? [ value ] : [] );
 			return f.options.reduce( function ( sum, o ) {
@@ -75,6 +90,12 @@
 			return 0;
 		}
 		return rule( f.price_type, f.price, base, value );
+	}
+
+	function fieldPrice( f, value, base, ctx ) {
+		return extensions().reduce( function ( amount, e ) {
+			return e.price ? ( parseFloat( e.price( amount, f, value, base, ctx ) ) || 0 ) : amount;
+		}, basePrice( f, value, base ) );
 	}
 
 	function money( amount, cur ) {
@@ -134,14 +155,16 @@
 				g.fields.forEach( function ( f ) {
 					values[ f.id ] = readValue( $root.find( '.addonly-field[data-key="' + f.key + '"]' ), f.type );
 				} );
-				var visible = visibleMap( g.fields, values );
+				var ctx = { form: $form.get( 0 ), values: values, fields: g.fields, qty: qty };
+				var visible = visibleMap( g.fields, values, ctx );
+				ctx.visible = visible;
 				g.fields.forEach( function ( f ) {
 					var $f = $root.find( '.addonly-field[data-key="' + f.key + '"]' );
 					var show = !! visible[ f.id ];
 					$f.prop( 'hidden', ! show ).toggleClass( 'is-hidden', ! show );
 					$f.find( 'input, select, textarea' ).prop( 'disabled', ! show );
 					if ( show ) {
-						var p = fieldPrice( f, values[ f.id ], storedBase ) * cfg.ratio;
+						var p = fieldPrice( f, values[ f.id ], storedBase, ctx ) * cfg.ratio;
 						if ( f.once ) {
 							once += p;
 						} else {

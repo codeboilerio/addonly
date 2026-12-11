@@ -16,6 +16,13 @@ defined( 'ABSPATH' ) || exit;
 class Conditions {
 
 	/**
+	 * What is being checked: 'product_id' and 'variation_id' while an add to cart is read.
+	 *
+	 * @var array
+	 */
+	public static $context = array();
+
+	/**
 	 * Ids of visible fields.
 	 *
 	 * A field whose rules point at a hidden field sees that field as empty. Rules can point forwards or
@@ -62,8 +69,20 @@ class Conditions {
 		}
 		$results = array();
 		foreach ( $c['rules'] as $rule ) {
-			$target    = $rule['field'];
-			$value     = ( ! empty( $visible[ $target ] ) && isset( $values[ $target ] ) ) ? $values[ $target ] : '';
+			$target = $rule['field'];
+			if ( 0 === strpos( $target, '@' ) ) {
+				/**
+				 * Value of a rule target outside the group's fields (targets start with "@"), such as a
+				 * product attribute. Add-ons supply these; without one the value is empty.
+				 *
+				 * @param string|array $value   Value.
+				 * @param string       $target  Target, e.g. "@attr:pa_size".
+				 * @param array        $context Conditions::$context.
+				 */
+				$value = apply_filters( 'addonly_condition_value', '', $target, self::$context );
+			} else {
+				$value = ( ! empty( $visible[ $target ] ) && isset( $values[ $target ] ) ) ? $values[ $target ] : '';
+			}
 			$results[] = self::test( $rule['op'], $value, $rule['value'] );
 		}
 		$met = 'any' === $c['match'] ? in_array( true, $results, true ) : ! in_array( false, $results, true );

@@ -45,10 +45,11 @@ class Pricing {
 	 *
 	 * @param array $field Cleaned field.
 	 * @param mixed $value Submitted value (option id, list of option ids, text, number).
-	 * @param float $base  Product price.
+	 * @param float $base    Product price.
+	 * @param array $context Optional: 'entries' (every entry on the same cart line), for prices that depend on other fields.
 	 * @return float
 	 */
-	public static function field( array $field, $value, $base ) {
+	public static function field( array $field, $value, $base, array $context = array() ) {
 		$amount = 0.0;
 		if ( Field_Types::is_choice( $field['type'] ) ) {
 			$chosen = is_array( $value ) ? $value : ( '' === (string) $value ? array() : array( (string) $value ) );
@@ -67,9 +68,10 @@ class Pricing {
 		 * @param float $amount Price.
 		 * @param array $field  Field.
 		 * @param mixed $value  Submitted value.
-		 * @param float $base   Product price.
+		 * @param float $base    Product price.
+		 * @param array $context Context, see above.
 		 */
-		return (float) apply_filters( 'addonly_field_price', $amount, $field, $value, $base );
+		return (float) apply_filters( 'addonly_field_price', $amount, $field, $value, $base, $context );
 	}
 
 	/**

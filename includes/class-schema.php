@@ -43,7 +43,7 @@ class Schema {
 				array_filter(
 					$f['conditions']['rules'],
 					static function ( $r ) use ( $seen, $f ) {
-						return isset( $seen[ $r['field'] ] ) && $r['field'] !== $f['id'];
+						return ( isset( $seen[ $r['field'] ] ) && $r['field'] !== $f['id'] ) || 0 === strpos( $r['field'], '@' );
 					}
 				)
 			);
@@ -154,7 +154,7 @@ class Schema {
 				}
 				$op      = isset( $r['op'] ) ? self::key( $r['op'] ) : 'is';
 				$rules[] = array(
-					'field' => self::key( $r['field'] ),
+					'field' => self::target( $r['field'] ),
 					'op'    => in_array( $op, self::OPERATORS, true ) ? $op : 'is',
 					'value' => isset( $r['value'] ) ? sanitize_text_field( (string) $r['value'] ) : '',
 				);
@@ -166,6 +166,20 @@ class Schema {
 			'match'   => isset( $c['match'] ) && 'any' === $c['match'] ? 'any' : 'all',
 			'rules'   => $rules,
 		);
+	}
+
+	/**
+	 * A condition target: a field key, or "@..." for a target outside the group (add-ons).
+	 *
+	 * @param mixed $v Value.
+	 * @return string
+	 */
+	public static function target( $v ) {
+		$v = (string) $v;
+		if ( 0 === strpos( $v, '@' ) ) {
+			return '@' . substr( preg_replace( '/[^a-z0-9_\-:]/', '', strtolower( substr( $v, 1 ) ) ), 0, 60 );
+		}
+		return self::key( $v );
 	}
 
 	/**
