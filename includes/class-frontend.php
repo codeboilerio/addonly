@@ -222,6 +222,10 @@ class Frontend {
 		$id    = 'addonly-' . $key;
 		$name  = 'addonly[' . $key . ']';
 		$label = self::price_label( $field['price_type'], $field['price'], $ratio );
+		if ( '' !== $label && ! empty( $field['price_once'] ) ) {
+			/* translators: %s: price label such as "+$5.00". */
+			$label = sprintf( __( '%s once', 'addonly' ), $label );
+		}
 		$req   = $field['required'];
 
 		/**

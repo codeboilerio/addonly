@@ -12,7 +12,7 @@
 }
 .addonly-group { display: grid; gap: var(--addonly-gap); }
 .addonly-field[hidden], .addonly-totals[hidden] { display: none !important; }
-.addonly-fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.addonly .addonly-fieldset { border: 0; margin: 0; padding: 0; min-width: 0; background: none; box-shadow: none; }
 .addonly-label { display: block; font-weight: 600; margin: 0 0 0.4rem; padding: 0; }
 .addonly-label .required { text-decoration: none; border: 0; margin-left: 0.15em; }
 .addonly-price { font-weight: 400; opacity: 0.8; white-space: nowrap; }
