@@ -32,6 +32,7 @@ require_once ADDONLY_DIR . 'includes/class-groups.php';
 require_once ADDONLY_DIR . 'includes/class-uploads.php';
 require_once ADDONLY_DIR . 'includes/class-frontend.php';
 require_once ADDONLY_DIR . 'includes/class-cart.php';
+require_once ADDONLY_DIR . 'includes/class-kit.php';
 require_once ADDONLY_DIR . 'includes/class-admin.php';
 require_once ADDONLY_DIR . 'includes/class-product-tab.php';
 require_once ADDONLY_DIR . 'includes/class-settings.php';

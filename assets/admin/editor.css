@@ -67,7 +67,3 @@
 @media (prefers-reduced-motion: reduce) {
 	.addonly-row__toggle > .cb-i { transition: none; }
 }
-
-/* WordPress draws its own tick on checked boxes; the kit draws one too. Keep only the kit's. */
-.cb .cb-check input[type="checkbox"]:checked::before,
-.cb .cb-check input[type="radio"]:checked::before { content: none; }
