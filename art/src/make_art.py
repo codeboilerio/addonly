@@ -1,141 +1,124 @@
 #!/usr/bin/env python3
-"""Draws the Addonly identity: icons, wordpress.org banners and icons, README banners (light, dark), social preview.
+"""Build Addonly's art from logo.svg and Rubik (OFL) with headless Chrome.
 
-Mark: a white option card with three rows a shopper fills in on a product page: a selected radio, a ticked
-checkbox and a row of colour swatches. A teal "+" disc on the top-right corner is the add-on price.
-Rendered with headless Chrome so the SVG and Inter come out exactly. Run: python3 art/src/make_art.py
-Palette and rules: art/BRAND.md. No brown: every colour is a solid navy, indigo, teal or neutral.
+Run from the repo root:  python3 art/src/make_art.py [submission_assets_dir]
+Writes art/*.png and, if a submission assets dir is given, the wordpress.org icons and banners there.
 """
-import os
-import shutil
-import subprocess
-import tempfile
+import base64, os, subprocess, sys, tempfile, pathlib
 
-ART = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FONT = os.path.join(ART, 'src', 'InterVariable.woff2')
-CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+SRC = ROOT / "art" / "src"
+CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
-NAVY, INDIGO, TEAL, WHITE = '#16215C', '#5B5BE9', '#27B9CD', '#FFFFFF'
-LIGHT_BG, DARK_BG, INK, MUTED_L, MUTED_D = '#F4F6FC', '#0C1238', '#0E1433', '#454C6B', '#AEB5D6'
-LINE = '#C9CEE6'
+BLUE, PINK, WHITE, INK = "#2B2BFF", "#FF9ED2", "#FFFFFF", "#0B0B3B"
+FONT = base64.b64encode((SRC / "Rubik.ttf").read_bytes()).decode()
 
-NAME = 'Addonly'
-TAGLINE = 'Product options and add-on prices for WooCommerce.'
-SUB = 'Text, select, swatches, file upload, conditional logic.'
+# The mark, in a 256 grid: a plain block missing its top-right corner, and one piece that fills it.
+BLOCK = "M68 48H128V128H208V188A20 20 0 0 1 188 208H68A20 20 0 0 1 48 188V68A20 20 0 0 1 68 48Z"
+PIECE = "M136 48H188A20 20 0 0 1 208 68V120H136Z"
 
 
-def mark(bg=None, size=512, card=WHITE, rule=LINE):
-    """The option card on an optional square background. 512 viewBox."""
-    rect = f'<rect width="512" height="512" fill="{bg}"/>' if bg else ''
-    x, y, w, h = 92, 112, 328, 316
-    card_el = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="36" fill="{card}"/>'
-    rows = ''
-    # Row 1: selected radio (indigo ring + dot) and a label bar.
-    r1 = y + 74
-    rows += (f'<circle cx="{x+62}" cy="{r1}" r="24" fill="none" stroke="{INDIGO}" stroke-width="10"/>'
-             f'<circle cx="{x+62}" cy="{r1}" r="11" fill="{INDIGO}"/>'
-             f'<rect x="{x+108}" y="{r1-11}" width="170" height="22" rx="11" fill="{rule}"/>')
-    # Row 2: ticked checkbox (indigo square, white tick) and a shorter label bar.
-    r2 = y + 158
-    rows += (f'<rect x="{x+38}" y="{r2-24}" width="48" height="48" rx="12" fill="{INDIGO}"/>'
-             f'<path d="M{x+50} {r2+1} L{x+59} {r2+11} L{x+75} {r2-10}" fill="none" stroke="{WHITE}" '
-             f'stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>'
-             f'<rect x="{x+108}" y="{r2-11}" width="130" height="22" rx="11" fill="{rule}"/>')
-    # Row 3: colour swatches, the first one selected (ring around it).
-    r3 = y + 242
-    rows += (f'<circle cx="{x+62}" cy="{r3}" r="31" fill="none" stroke="{NAVY}" stroke-width="6"/>'
-             f'<circle cx="{x+62}" cy="{r3}" r="21" fill="{TEAL}"/>'
-             f'<circle cx="{x+134}" cy="{r3}" r="21" fill="{INDIGO}"/>'
-             f'<circle cx="{x+198}" cy="{r3}" r="21" fill="{NAVY}"/>'
-             f'<circle cx="{x+262}" cy="{r3}" r="21" fill="{rule}"/>')
-    # Add-on price: teal "+" disc on the top-right corner, cut out of the background.
-    cx, cy = x + w - 6, y + 6
-    ring = bg or DARK_BG
-    plus = (f'<circle cx="{cx}" cy="{cy}" r="66" fill="{ring}"/>' if bg else '') + \
-           (f'<circle cx="{cx}" cy="{cy}" r="54" fill="{TEAL}"/>'
-            f'<path d="M{cx} {cy-26} V{cy+26} M{cx-26} {cy} H{cx+26}" stroke="{WHITE}" stroke-width="13" '
-            f'stroke-linecap="round"/>')
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="{size}" height="{size}">{rect}'
-            f'{card_el}{rows}{plus}</svg>')
-
-
-def tile(size, radius):
-    return (f'<div style="width:{size}px;height:{size}px;border-radius:{radius}px;overflow:hidden;flex:none">'
-            f'{mark(NAVY, size)}</div>')
+def mark(block=WHITE, piece=PINK, size=256, dx=0, extra=""):
+    """Inline SVG of the mark. dx lifts the piece up and out of its corner (the 'still clicking in' moment)."""
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="{size}" height="{size}" {extra}>'
+            f'<path fill="{block}" d="{BLOCK}"/><path fill="{piece}" transform="translate({dx} {-dx})" d="{PIECE}"/></svg>')
 
 
 def page(w, h, bg, body):
-    return f'''<!doctype html><html><head><meta charset="utf-8"><style>
-@font-face{{font-family:Inter;src:url("file://{FONT}") format("woff2");font-weight:100 900}}
-html,body{{margin:0;width:{w}px;height:{h}px;background:{bg};font-family:Inter,sans-serif;overflow:hidden}}
-svg{{display:block}}
-</style></head><body>{body}</body></html>'''
+    return f"""<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{{font-family:Rubik;src:url(data:font/ttf;base64,{FONT}) format("truetype");font-weight:300 900}}
+*{{margin:0;padding:0;box-sizing:border-box}}
+html,body{{width:{w}px;height:{h}px;overflow:hidden;background:{bg};font-family:Rubik;-webkit-font-smoothing:antialiased}}
+.abs{{position:absolute}}
+</style></head><body><div style="position:relative;width:{w}px;height:{h}px">{body}</div></body></html>"""
 
 
-def readme_banner(dark):
-    fg, muted, bg = (WHITE, MUTED_D, DARK_BG) if dark else (INK, MUTED_L, LIGHT_BG)
-    return page(1200, 300, bg, f'''
-<div style="display:flex;align-items:center;gap:44px;height:300px;padding:0 72px;box-sizing:border-box">
-  {tile(168, 38)}
-  <div>
-    <div style="font-size:64px;font-weight:700;letter-spacing:-2px;color:{fg};line-height:1">{NAME}</div>
-    <div style="font-size:28px;font-weight:550;color:{fg};margin-top:18px;letter-spacing:-0.3px">{TAGLINE}</div>
-    <div style="font-size:22px;font-weight:450;color:{muted};margin-top:10px">{SUB}</div>
-  </div>
-</div>''')
+def shoot(html, out, w, h):
+    with tempfile.TemporaryDirectory() as d:
+        p = pathlib.Path(d) / "p.html"
+        p.write_text(html)
+        cmd = [CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run",
+               f"--user-data-dir={d}/profile", "--force-device-scale-factor=1", f"--window-size={w},{h}",
+               f"--screenshot={out}", "--default-background-color=00000000", p.as_uri()]
+        for attempt in range(3):
+            r = subprocess.run(cmd, capture_output=True, text=True)
+            if r.returncode == 0 and os.path.exists(out):
+                break
+        else:
+            sys.exit(f"chrome failed for {out}: {r.stderr[-400:]}")
+    print("wrote", out)
 
 
-def wporg_banner(scale):
-    """wordpress.org plugin header: 1544x500 (scale 2) or 772x250 (scale 1). Dark navy ground, white type."""
-    w, h, s = 772 * scale, 250 * scale, scale
-    return page(w, h, DARK_BG, f'''
-<div style="display:flex;align-items:center;gap:{34*s}px;height:{h}px;padding:0 {56*s}px;box-sizing:border-box">
-  {tile(150 * s, 34 * s)}
-  <div>
-    <div style="font-size:{58*s}px;font-weight:700;letter-spacing:{-1.8*s}px;color:{WHITE};line-height:1">{NAME}</div>
-    <div style="font-size:{23*s}px;font-weight:600;color:{WHITE};margin-top:{14*s}px;letter-spacing:{-0.3*s}px">Product options &amp; add-on prices</div>
-    <div style="font-size:{18*s}px;font-weight:450;color:{MUTED_D};margin-top:{8*s}px">Fields, swatches, uploads and conditional logic.</div>
-  </div>
-</div>''')
+def icon(size):
+    m = size  # the mark's own margins leave it filling about 70% of the tile
+    off = (size - m) // 2
+    return page(size, size, BLUE, f'<div class="abs" style="left:{off}px;top:{off}px">{mark(size=m)}</div>')
+
+
+def word(px, color=WHITE, weight=600):
+    return f'<span style="font-size:{px}px;font-weight:{weight};letter-spacing:{-px*0.02:.1f}px;color:{color};line-height:1">Addonly</span>'
+
+
+def banner_1544():
+    # Wordmark left; the mark large on the right, its piece not yet pushed home.
+    return page(1544, 500, BLUE, f"""
+<div class="abs" style="left:96px;top:150px">{word(150)}</div>
+<div class="abs" style="left:100px;top:322px;font-size:38px;font-weight:500;color:{PINK}">Product options for WooCommerce</div>
+<div class="abs" style="left:100px;top:432px;font-size:20px;font-weight:400;color:#C9C9FF">by Codeboiler</div>
+<div class="abs" style="left:880px;top:-50px">{mark(size=600, dx=10)}</div>""")
+
+
+def banner_772():
+    # Drawn for its own size: mark left and whole, wordmark right, no small print.
+    return page(772, 250, BLUE, f"""
+<div class="abs" style="left:28px;top:5px">{mark(size=240, dx=10)}</div>
+<div class="abs" style="left:300px;top:78px">{word(84)}</div>
+<div class="abs" style="left:304px;top:174px;font-size:22px;font-weight:500;color:{PINK}">Product options for WooCommerce</div>""")
+
+
+def gh_banner(dark):
+    bg, txt, sub = (INK, WHITE, PINK) if dark else (WHITE, INK, BLUE)
+    return page(1200, 300, bg, f"""
+<div class="abs" style="left:64px;top:52px;width:196px;height:196px;border-radius:44px;background:{BLUE if not dark else 'transparent'}">{mark(size=196)}</div>
+<div class="abs" style="left:290px;top:86px">{word(96, txt)}</div>
+<div class="abs" style="left:294px;top:198px;font-size:26px;font-weight:500;color:{sub}">Product options and add-on prices for WooCommerce</div>""")
 
 
 def social():
-    return page(1280, 640, DARK_BG, f'''
-<div style="display:flex;flex-direction:column;justify-content:center;height:640px;padding:0 96px;box-sizing:border-box">
-  <div style="display:flex;align-items:center;gap:44px">
-    {tile(200, 46)}
-    <div style="font-size:112px;font-weight:700;letter-spacing:-3.5px;color:{WHITE};line-height:1">{NAME}</div>
-  </div>
-  <div style="font-size:40px;font-weight:600;color:{WHITE};margin-top:56px;letter-spacing:-0.7px">{TAGLINE}</div>
-  <div style="font-size:30px;font-weight:450;color:{MUTED_D};margin-top:16px">{SUB}</div>
-  <div style="display:flex;gap:28px;margin-top:44px;font-size:24px;font-weight:600">
-    <span style="color:{WHITE}">Free plugin on wordpress.org · Pro add-on</span><span style="color:{MUTED_D}">by Codeboiler</span></div>
-</div>''')
+    # Recomposed for the card: mark top-left, sliding piece, words lower right.
+    return page(1280, 640, BLUE, f"""
+<div class="abs" style="left:-10px;top:60px">{mark(size=520, dx=14)}</div>
+<div class="abs" style="left:600px;top:300px">{word(128)}</div>
+<div class="abs" style="left:606px;top:450px;font-size:34px;font-weight:500;color:{PINK}">Product options for WooCommerce</div>
+<div class="abs" style="left:606px;top:560px;font-size:20px;color:#C9C9FF">by Codeboiler</div>""")
 
 
-def render(html, out, w, h):
-    d = tempfile.mkdtemp()
-    try:
-        src = os.path.join(d, 'p.html')
-        with open(src, 'w') as f:
-            f.write(html)
-        subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1',
-                        f'--user-data-dir={os.path.join(d, "profile")}', f'--window-size={w},{h}',
-                        f'--screenshot={out}', 'file://' + src], check=True, capture_output=True)
-    finally:
-        shutil.rmtree(d, ignore_errors=True)
+def main():
+    art = ROOT / "art"
+    (SRC / "logo.svg").write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><title>Addonly</title>'
+        f'<rect width="256" height="256" fill="{BLUE}"/><path fill="{WHITE}" d="{BLOCK}"/><path fill="{PINK}" d="{PIECE}"/></svg>\n')
+    (SRC / "mark.svg").write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><title>Addonly</title>'
+        f'<path fill="{BLUE}" d="{BLOCK}"/><path fill="{PINK}" d="{PIECE}"/></svg>\n')
+    jobs = {art / "icon.png": (icon(512), 512, 512),
+            art / "banner-light.png": (gh_banner(False), 1200, 300),
+            art / "banner-dark.png": (gh_banner(True), 1200, 300),
+            art / "social-preview.png": (social(), 1280, 640)}
+    if len(sys.argv) > 1:
+        sub = pathlib.Path(sys.argv[1])
+        jobs.update({sub / "banner-1544x500.png": (banner_1544(), 1544, 500),
+                     sub / "banner-772x250.png": (banner_772(), 772, 250)})
+    for out, (html, w, h) in jobs.items():
+        shoot(html, str(out), w, h)
+    if len(sys.argv) > 1:
+        # Small icons are downscales of the 512 px one, never separate renders.
+        for n in (256, 128):
+            out = pathlib.Path(sys.argv[1]) / f"icon-{n}x{n}.png"
+            subprocess.run(["sips", "-z", str(n), str(n), str(art / "icon.png"), "--out", str(out)],
+                           check=True, capture_output=True)
+            print("wrote", out)
 
 
-if __name__ == '__main__':
-    for name, svg in (('icon.svg', mark(NAVY)), ('mark-on-light.svg', mark(None)), ('mark-on-dark.svg', mark(None))):
-        with open(os.path.join(ART, 'src', name), 'w') as f:
-            f.write(svg)
-    for size, name in ((512, 'icon.png'), (256, 'icon-256x256.png'), (128, 'icon-128x128.png')):
-        render(page(size, size, NAVY, mark(NAVY, size)), os.path.join(ART, name), size, size)
-    render(page(512, 512, DARK_BG, mark(DARK_BG)), os.path.join(ART, 'icon-dark.png'), 512, 512)
-    render(page(512, 512, LIGHT_BG, mark(LIGHT_BG)), os.path.join(ART, 'icon-light.png'), 512, 512)
-    render(wporg_banner(2), os.path.join(ART, 'banner-1544x500.png'), 1544, 500)
-    render(wporg_banner(1), os.path.join(ART, 'banner-772x250.png'), 772, 250)
-    render(readme_banner(False), os.path.join(ART, 'banner-light.png'), 1200, 300)
-    render(readme_banner(True), os.path.join(ART, 'banner-dark.png'), 1200, 300)
-    render(social(), os.path.join(ART, 'social-preview.png'), 1280, 640)
+if __name__ == "__main__":
+    main()
