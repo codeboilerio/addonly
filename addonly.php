@@ -1,7 +1,6 @@
 <?php
 /**
  * Plugin Name:       Addonly – Product Options & Add-Ons for WooCommerce
- * Plugin URI:        https://codeboiler.io/wordpress/addonly/
  * Description:       Extra product fields with add-on prices: text, select, radio, checkbox, number, date, file upload and swatches, with conditional logic. Shown in the cart, checkout, orders and emails.
  * Version:           0.1.0
  * Requires at least: 6.5

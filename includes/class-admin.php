@@ -168,7 +168,6 @@ class Admin {
 	public static function meta_boxes() {
 		add_meta_box( 'addonly-fields', __( 'Fields', 'addonly' ), array( __CLASS__, 'box_fields' ), Groups::POST_TYPE, 'normal', 'high' );
 		add_meta_box( 'addonly-rules', __( 'Show on', 'addonly' ), array( __CLASS__, 'box_rules' ), Groups::POST_TYPE, 'normal', 'default' );
-		add_meta_box( 'addonly-pro', __( 'Addonly Pro', 'addonly' ), array( __CLASS__, 'box_pro' ), Groups::POST_TYPE, 'side', 'low' );
 	}
 
 	/**
@@ -260,19 +259,6 @@ class Admin {
 				printf( '<option value="%1$d" selected="selected">%2$s</option>', (int) $id, esc_html( wp_strip_all_tags( $p->get_formatted_name() ) ) );
 			}
 		}
-	}
-
-	/**
-	 * Pro box: a quiet pointer, nothing locked.
-	 */
-	public static function box_pro() {
-		echo '<div class="cb" data-theme="light"><p class="cb-sm">' . esc_html__( 'Formula prices, rules across groups and product attributes, more field types, group order, and import and export are in Addonly Pro.', 'addonly' ) . '</p>';
-		printf(
-			'<p class="cb-sm"><a class="cb-link" href="%1$s" target="_blank" rel="noopener">%2$s<span class="screen-reader-text"> %3$s</span></a></p></div>',
-			esc_url( 'https://codeboiler.io/wordpress/addonly/' ),
-			esc_html__( 'See Addonly Pro', 'addonly' ),
-			esc_html__( '(opens in a new tab)', 'addonly' )
-		);
 	}
 
 	/**

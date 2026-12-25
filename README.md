@@ -12,8 +12,7 @@ checkout, order and emails. Works with the block cart and checkout and with HPOS
 
 > **Status:** in development. Not released yet.
 
-The free plugin is complete on its own and will be published on wordpress.org. Addonly Pro is a separate add-on
-sold on [codeboiler.io](https://codeboiler.io).
+The free plugin is complete on its own and will be published on wordpress.org.
 
 ## Requirements
 
