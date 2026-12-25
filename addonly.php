@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Addonly – Product Options & Add-Ons for WooCommerce
  * Description:       Extra product fields with add-on prices: text, select, radio, checkbox, number, date, file upload and swatches, with conditional logic. Shown in the cart, checkout, orders and emails.
- * Version:           0.1.0
+ * Version:           0.2.0
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
@@ -19,7 +19,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ADDONLY_VERSION', '0.1.0' );
+define( 'ADDONLY_VERSION', '0.2.0' );
 define( 'ADDONLY_FILE', __FILE__ );
 define( 'ADDONLY_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ADDONLY_URL', plugin_dir_url( __FILE__ ) );

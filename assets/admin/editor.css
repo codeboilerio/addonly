@@ -58,6 +58,11 @@
 
 /* WooCommerce's selectWoo inside the kit. */
 .addonly-rules .select2-container { width: 100% !important; }
+.addonly-rules .select2-container .select2-selection--multiple,
+.addonly-rules .select2-container .select2-selection--single { min-height: 40px; border: 1px solid var(--cb-line-2); border-radius: var(--cb-r-ctl); background: var(--cb-surface); }
+.addonly-rules .select2-container--focus .select2-selection--multiple,
+.addonly-rules .select2-container--open .select2-selection--multiple { border-color: var(--cb-focus); box-shadow: 0 0 0 1px var(--cb-focus); }
+.addonly-rules .select2-container .select2-search__field { min-width: 100%; }
 
 @media (max-width: 782px) {
 	.addonly-grid-3 { grid-template-columns: 1fr; }
