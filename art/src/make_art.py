@@ -59,38 +59,76 @@ def word(px, color=WHITE, weight=600):
     return f'<span style="font-size:{px}px;font-weight:{weight};letter-spacing:{-px*0.02:.1f}px;color:{color};line-height:1">Addonly</span>'
 
 
+PALE2 = "#D6D6FF"  # helper text: brighter than the old labels, still quieter than white
+
+
+def sw(x, y, d, kind):
+    """A swatch disc. kind: white, ink, or chosen (pink inside a white ring)."""
+    if kind == "chosen":
+        r = max(8, d // 32)
+        return (f'<div class="abs" style="left:{x}px;top:{y}px;width:{d}px;height:{d}px;border-radius:50%;'
+                f'border:{r}px solid #fff"></div><div class="abs" style="left:{x + 2*r}px;top:{y + 2*r}px;'
+                f'width:{d - 4*r}px;height:{d - 4*r}px;border-radius:50%;background:{PINK}"></div>')
+    bg = WHITE if kind == "white" else INK
+    return f'<div class="abs" style="left:{x}px;top:{y}px;width:{d}px;height:{d}px;border-radius:50%;background:{bg}"></div>'
+
+
+def label(x, y, text, px, color=None, weight=500):
+    return f'<div class="abs" style="left:{x}px;top:{y}px;font-size:{px}px;font-weight:{weight};white-space:nowrap;color:{color or PALE2}">{text}</div>'
+
+
+def field(x, y, w, h, px, ring):
+    """The engraving field, mid-typing: the plugin's name is the typed text, a pink caret after it."""
+    caret_x = x + int(px * 0.72) + int(px * 4.02)
+    return (f'<div class="abs" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;background:#fff;border-radius:{h//7}px;'
+            f'box-shadow:0 0 0 {ring}px {PINK}"></div>'
+            f'<div class="abs" style="left:{x + int(px*0.72)}px;top:{y + (h - int(px*1.18))//2}px;font-size:{px}px;font-weight:400;'
+            f'color:{INK};letter-spacing:{-px*0.01:.1f}px;line-height:1.18">Addonly</div>'
+            f'<div class="abs" style="left:{caret_x}px;top:{y + (h - int(px*1.1))//2}px;width:{max(3, px//12)}px;height:{int(px*1.1)}px;background:{PINK}"></div>')
+
+
+def price(x, y, px):
+    return (label(x + 4, y, "Total", int(px * 0.34), PALE2)
+            + f'<div class="abs" style="left:{x}px;top:{y + int(px*0.44)}px;font-size:{px}px;font-weight:600;letter-spacing:-1px;color:#fff">$27.50</div>'
+            + f'<div class="abs" style="left:{x + int(px*3.5)}px;top:{y + int(px*0.56)}px;padding:{px//10}px {px//4}px;border-radius:999px;'
+              f'background:{PINK};color:{INK};font-size:{int(px*0.38)}px;font-weight:600">+$3.50</div>')
+
+
+def small_mark(x, y, s):
+    return f'<div class="abs" style="left:{x}px;top:{y}px">{mark(size=s)}</div>'
+
+
+HELP = "7 characters &nbsp;·&nbsp; +$0.50 per character"
+
+
 def banner_1544():
-    # Wordmark left; the mark large on the right, its piece not yet pushed home.
-    return page(1544, 500, BLUE, f"""
-<div class="abs" style="left:96px;top:150px">{word(150)}</div>
-<div class="abs" style="left:100px;top:322px;font-size:38px;font-weight:500;color:{PINK}">Product options for WooCommerce</div>
-<div class="abs" style="left:100px;top:432px;font-size:20px;font-weight:400;color:#C9C9FF">by Codeboiler</div>
-<div class="abs" style="left:880px;top:-50px">{mark(size=600, dx=10)}</div>""")
+    # A product being personalised, seen very close. The name is only ever the typed text.
+    return page(1544, 500, BLUE, label(236, 44, "Lid colour", 22) + sw(-220, 104, 420, "white") + sw(236, 92, 444, "chosen")
+                + sw(716, 104, 420, "ink")
+                + label(812, 154, "Engraving text", 26, WHITE)
+                + field(800, 196, 820, 150, 74, 7)
+                + label(1142, 372, HELP, 20)
+                + price(1146, 40, 64) + small_mark(1430, 410, 60))
 
 
 def banner_772():
-    # Drawn for its own size: mark left and whole, wordmark right, no small print.
-    return page(772, 250, BLUE, f"""
-<div class="abs" style="left:28px;top:5px">{mark(size=240, dx=10)}</div>
-<div class="abs" style="left:300px;top:78px">{word(84)}</div>
-<div class="abs" style="left:304px;top:174px;font-size:22px;font-weight:500;color:{PINK}">Product options for WooCommerce</div>""")
+    # Simpler: one chosen swatch, the field, the price.
+    return page(772, 250, BLUE, sw(-70, 40, 270, "chosen") + label(262, 64, "Engraving text", 16, WHITE)
+                + field(254, 92, 560, 92, 46, 5) + price(560, 14, 34))
 
 
 def gh_banner(dark):
-    bg, txt, sub = (INK, WHITE, PINK) if dark else (WHITE, INK, BLUE)
-    return page(1200, 300, bg, f"""
-<div class="abs" style="left:64px;top:52px;width:196px;height:196px;border-radius:44px;background:{BLUE if not dark else 'transparent'}">{mark(size=196)}</div>
-<div class="abs" style="left:290px;top:86px">{word(96, txt)}</div>
-<div class="abs" style="left:294px;top:198px;font-size:26px;font-weight:500;color:{sub}">Product options and add-on prices for WooCommerce</div>""")
+    # README banner: the same close-up recomposed for 1200x300; one image works in both GitHub themes.
+    return page(1200, 300, BLUE, sw(-150, 50, 280, "white") + sw(160, 40, 300, "chosen") + sw(490, 60, 280, "ink")
+                + label(560, 70, "Engraving text", 20, WHITE) + field(552, 104, 700, 104, 52, 5)
+                + label(790, 230, HELP, 17) + price(900, 10, 40))
 
 
 def social():
-    # Recomposed for the card: mark top-left, sliding piece, words lower right.
-    return page(1280, 640, BLUE, f"""
-<div class="abs" style="left:-10px;top:60px">{mark(size=520, dx=14)}</div>
-<div class="abs" style="left:600px;top:300px">{word(128)}</div>
-<div class="abs" style="left:606px;top:450px;font-size:34px;font-weight:500;color:{PINK}">Product options for WooCommerce</div>
-<div class="abs" style="left:606px;top:560px;font-size:20px;color:#C9C9FF">by Codeboiler</div>""")
+    return page(1280, 640, BLUE, sw(-160, 380, 460, "white") + sw(330, 370, 480, "chosen")
+                + sw(850, 380, 460, "ink")
+                + label(100, 128, "Engraving text", 28, WHITE) + field(92, 172, 1260, 140, 72, 7)
+                + label(100, 332, HELP, 22) + price(760, 36, 54) + small_mark(1190, 40, 56))
 
 
 def main():
