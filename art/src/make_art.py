@@ -13,15 +13,15 @@ CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 BLUE, PINK, WHITE, INK = "#2B2BFF", "#FF9ED2", "#FFFFFF", "#0B0B3B"
 FONT = base64.b64encode((SRC / "Rubik.ttf").read_bytes()).decode()
 
-# The mark, in a 256 grid: a plain block with a notch in its right side, and one piece slotted into it.
-BLOCK = "M60 56H164A20 20 0 0 1 184 76V100H140V156H184V180A20 20 0 0 1 164 200H60A20 20 0 0 1 40 180V76A20 20 0 0 1 60 56Z"
-PIECE = "M148 108H196A20 20 0 0 1 216 128A20 20 0 0 1 196 148H148Z"
+# The mark, in a 256 grid: a plain block missing its top-right corner, and one piece that fills it.
+BLOCK = "M68 48H128V128H208V188A20 20 0 0 1 188 208H68A20 20 0 0 1 48 188V68A20 20 0 0 1 68 48Z"
+PIECE = "M136 48H188A20 20 0 0 1 208 68V120H136Z"
 
 
 def mark(block=WHITE, piece=PINK, size=256, dx=0, extra=""):
-    """Inline SVG of the mark. dx slides the piece out of its slot (the 'still clicking in' moment)."""
+    """Inline SVG of the mark. dx lifts the piece up and out of its corner (the 'still clicking in' moment)."""
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="{size}" height="{size}" {extra}>'
-            f'<path fill="{block}" d="{BLOCK}"/><path fill="{piece}" transform="translate({dx} 0)" d="{PIECE}"/></svg>')
+            f'<path fill="{block}" d="{BLOCK}"/><path fill="{piece}" transform="translate({dx} {-dx})" d="{PIECE}"/></svg>')
 
 
 def page(w, h, bg, body):
@@ -65,7 +65,7 @@ def banner_1544():
 <div class="abs" style="left:96px;top:150px">{word(150)}</div>
 <div class="abs" style="left:100px;top:322px;font-size:38px;font-weight:500;color:{PINK}">Product options for WooCommerce</div>
 <div class="abs" style="left:100px;top:432px;font-size:20px;font-weight:400;color:#C9C9FF">by Codeboiler</div>
-<div class="abs" style="left:900px;top:-70px">{mark(size=640, dx=26)}</div>""")
+<div class="abs" style="left:880px;top:-50px">{mark(size=600, dx=10)}</div>""")
 
 
 def banner_772():
@@ -87,7 +87,7 @@ def gh_banner(dark):
 def social():
     # Recomposed for the card: mark top-left, sliding piece, words lower right.
     return page(1280, 640, BLUE, f"""
-<div class="abs" style="left:-60px;top:-40px">{mark(size=560, dx=34)}</div>
+<div class="abs" style="left:-10px;top:60px">{mark(size=520, dx=14)}</div>
 <div class="abs" style="left:600px;top:300px">{word(128)}</div>
 <div class="abs" style="left:606px;top:450px;font-size:34px;font-weight:500;color:{PINK}">Product options for WooCommerce</div>
 <div class="abs" style="left:606px;top:560px;font-size:20px;color:#C9C9FF">by Codeboiler</div>""")
