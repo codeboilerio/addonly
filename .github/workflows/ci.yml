@@ -114,7 +114,7 @@ jobs:
           wp post create --post_type=addonly_group --post_title="CI group" --post_status=publish --porcelain > group.id
           php -S 127.0.0.1:8080 > server.log 2>&1 &
           sleep 2
-          curl -sf "http://127.0.0.1:8080/?p=$(cat product.id)" -o product.html
+          curl -sfL "http://127.0.0.1:8080/?p=$(cat product.id)" -o product.html
           grep -q 'Test Bottle' product.html
           if grep -qiE 'fatal error|warning:|deprecated:' product.html server.log; then echo "PHP errors"; cat server.log; exit 1; fi
           echo "product page renders, no PHP errors"
