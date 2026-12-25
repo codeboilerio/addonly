@@ -59,7 +59,7 @@ class Admin {
 			return;
 		}
 		$kit = ADDONLY_URL . 'assets/codeboiler-ui/';
-		wp_enqueue_style( 'addonly-cb-ui', $kit . 'codeboiler-ui.css', array(), '0.1.0' );
+		wp_enqueue_style( 'addonly-cb-ui', $kit . 'codeboiler-ui.css', array(), ADDONLY_VERSION );
 		wp_enqueue_style( 'addonly-editor', ADDONLY_URL . 'assets/admin/editor.css', array( 'addonly-cb-ui' ), ADDONLY_VERSION );
 		wp_enqueue_media();
 		wp_enqueue_script( 'wc-enhanced-select' );
@@ -148,7 +148,7 @@ class Admin {
 				'pricedChoice'   => __( '%d priced choice', 'addonly' ),
 				/* translators: %d: number of choices that carry a price. */
 				'pricedChoices'  => __( '%d priced choices', 'addonly' ),
-				'perChoice'      => __( 'Prices are set on each choice below.', 'addonly' ),
+				'perChoice'      => __( 'Prices are set on each choice above.', 'addonly' ),
 				'choiceLabelReq' => __( 'Choices without a label are not saved.', 'addonly' ),
 			),
 		);

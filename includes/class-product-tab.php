@@ -48,7 +48,7 @@ class Product_Tab {
 		if ( ! $product ) {
 			return;
 		}
-		$chosen = array_map( 'absint', (array) $product->get_meta( '_addonly_groups' ) );
+		$chosen = array_values( array_filter( array_map( 'absint', (array) $product->get_meta( '_addonly_groups' ) ) ) );
 		$groups = get_posts(
 			array(
 				'post_type'      => Groups::POST_TYPE,
@@ -58,24 +58,24 @@ class Product_Tab {
 				'order'          => 'ASC',
 			)
 		);
-		echo '<div id="addonly_product_data" class="panel woocommerce_options_panel hidden"><div class="options_group">';
+		echo '<div id="addonly_product_data" class="panel woocommerce_options_panel hidden"><div class="cb addonly-box" data-theme="light">';
 		wp_nonce_field( 'addonly_product', 'addonly_product_nonce' );
-		woocommerce_wp_checkbox(
+		Kit::toggle(
 			array(
-				'id'          => '_addonly_disable',
-				'label'       => __( 'Turn off options', 'addonly' ),
-				'description' => __( 'Show no Addonly fields on this product.', 'addonly' ),
-				'value'       => 'yes' === $product->get_meta( '_addonly_disable' ) ? 'yes' : 'no',
+				'id'      => '_addonly_disable',
+				'label'   => __( 'Turn off options', 'addonly' ),
+				'hint'    => __( 'Show no Addonly fields on this product.', 'addonly' ),
+				'checked' => 'yes' === $product->get_meta( '_addonly_disable' ),
 			)
 		);
-		echo '<p class="form-field"><label for="addonly_groups">' . esc_html__( 'Also show these groups', 'addonly' ) . '</label>';
-		echo '<select id="addonly_groups" name="_addonly_groups[]" class="wc-enhanced-select" multiple="multiple" style="width:50%" data-placeholder="' . esc_attr__( 'Choose option groups…', 'addonly' ) . '">';
+		echo '<div class="cb-field addonly-kit-field"><label class="cb-label" for="addonly_groups">' . esc_html__( 'Also show these groups', 'addonly' ) . '</label>';
+		echo '<select id="addonly_groups" name="_addonly_groups[]" class="wc-enhanced-select" multiple="multiple" aria-describedby="addonly_groups-hint" data-placeholder="' . esc_attr__( 'Choose option groups…', 'addonly' ) . '">';
 		foreach ( $groups as $g ) {
 			printf( '<option value="%1$d"%2$s>%3$s</option>', (int) $g->ID, selected( in_array( (int) $g->ID, $chosen, true ), true, false ), esc_html( get_the_title( $g ) ) );
 		}
-		echo '</select> ' . wc_help_tip( __( 'Groups set to show on all products or on this product\'s categories appear anyway; add others here.', 'addonly' ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wc_help_tip() escapes.
+		echo '</select><p class="cb-hint" id="addonly_groups-hint">' . esc_html__( 'Groups set to show on all products or on this product\'s categories appear anyway; add others here.', 'addonly' ) . '</p></div>';
 		printf(
-			'<p class="form-field"><a href="%1$s">%2$s</a></p>',
+			'<p class="addonly-box__link"><a href="%1$s">%2$s</a></p>',
 			esc_url( admin_url( 'edit.php?post_type=' . Groups::POST_TYPE ) ),
 			esc_html__( 'Manage option groups', 'addonly' )
 		);

@@ -46,6 +46,7 @@ final class Plugin {
 		Frontend::init();
 		Cart::init();
 		if ( is_admin() ) {
+			Kit::init();
 			Admin::init();
 			Product_Tab::init();
 			Settings::init();

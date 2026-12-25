@@ -495,7 +495,7 @@
 				def.dataset.was = def.checked ? '1' : '0';
 			} );
 			def.dataset.was = o.default ? '1' : '0';
-			cells.push( el( 'td', { class: 'addonly-center' }, [ def ] ) );
+			cells.push( el( 'td', { class: 'addonly-center' }, [ el( 'label', { class: 'cb-check addonly-defcheck' }, [ def ] ) ] ) );
 			cells.push( el( 'td', { class: 'addonly-center' }, [ iconBtn( 'cb-x', t.remove, function () {
 				f.options.splice( oi, 1 );
 				render();

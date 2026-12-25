@@ -1,0 +1,29 @@
+/* Addonly boxes inside WooCommerce screens: the product data tab, our settings section and the order item links.
+   Scoped to our own ids and classes so nothing outside our box changes. WooCommerce's panel CSS floats labels and
+   sets fields to 50% width; the selectors here outrank it inside our box only. Colours come from --cb-* tokens. */
+
+/* Product data tab: one column, so no value is cut off. */
+#addonly_product_data .addonly-box { padding: var(--cb-5) var(--cb-5) var(--cb-6); display: flex; flex-direction: column; gap: var(--cb-5); max-width: 560px; }
+#addonly_product_data .cb label { float: none; width: auto; margin: 0; padding: 0; line-height: 18px; }
+#addonly_product_data .cb .cb-switch { line-height: 20px; }
+#addonly_product_data .cb .cb-switch input { float: none; width: 44px; height: 24px; margin: 0; padding: 0; }
+#addonly_product_data .cb .cb-hint { margin: 0; padding: 0; float: none; clear: none; font-size: var(--cb-fs-xs); line-height: 16px; }
+#addonly_product_data .cb p { margin: 0; padding: 0; }
+#addonly_product_data .cb .select2-container { width: 100% !important; }
+#addonly_product_data .cb .select2-container .select2-selection--multiple { min-height: 40px; border: 1px solid var(--cb-line-2); border-radius: var(--cb-r-ctl); }
+#addonly_product_data .cb .select2-container--focus .select2-selection--multiple { border-color: var(--cb-focus); box-shadow: 0 0 0 1px var(--cb-focus); }
+#addonly_product_data .addonly-box__link a { font-size: var(--cb-fs-sm); }
+
+/* Settings section: our card inside WooCommerce's form; its tabs and Save button stay as they are. */
+.addonly-settings { background: transparent; padding: var(--cb-4) 0 var(--cb-2); max-width: 760px; }
+.addonly-settings__card { display: flex; flex-direction: column; gap: var(--cb-5); }
+.addonly-settings .cb-h2 { margin: 0; padding: 0; }
+.addonly-settings .cb-muted { margin: 0; }
+.addonly-settings .addonly-support { margin-top: var(--cb-4); }
+
+/* Order items: download links for uploaded files. */
+.addonly-file-link { background: transparent; padding: 0; margin: var(--cb-2) 0 0; }
+
+/* WooCommerce's phone rules reset the switch's spacing and size the select2 search box to its text. */
+#addonly_product_data .cb .cb-switch { display: inline-flex; align-items: flex-start; gap: var(--cb-3); }
+#addonly_product_data .cb .select2-search--inline, #addonly_product_data .cb .select2-search__field { min-width: 100%; }

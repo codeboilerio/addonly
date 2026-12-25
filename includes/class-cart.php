@@ -503,7 +503,7 @@ class Cart {
 		foreach ( $saved as $e ) {
 			if ( ! empty( $e['file'] ) ) {
 				printf(
-					'<p class="addonly-file-link"><a href="%1$s">%2$s</a></p>',
+					'<p class="cb addonly-file-link" data-theme="light"><a class="cb-btn cb-btn--secondary cb-btn--sm" href="%1$s">%2$s</a></p>',
 					esc_url( Uploads::download_url( $e['file'], $e['value'] ) ),
 					/* translators: 1: field label, 2: file name. */
 					esc_html( sprintf( __( 'Download %1$s: %2$s', 'addonly' ), $e['label'], $e['value'] ) )

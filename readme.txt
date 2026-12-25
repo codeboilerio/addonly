@@ -4,7 +4,7 @@ Tags: product options, product addons, custom fields, woocommerce, conditional l
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.0
+Stable tag: 0.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -86,10 +86,16 @@ Yes. All text is translatable with the `addonly` text domain.
 
 == Changelog ==
 
+= 0.2.0 =
+* Admin screens restyled: the product tab, the settings section, the option group editor and the order file links use the same look as the rest of Codeboiler's plugins.
+
 = 0.1.0 =
 * First release.
 
 == Upgrade Notice ==
+
+= 0.2.0 =
+A tidier look for Addonly's admin screens. Nothing changes in your shop or settings.
 
 = 0.1.0 =
 First release.
