@@ -148,7 +148,7 @@ class Admin {
 				'pricedChoice'   => __( '%d priced choice', 'addonly' ),
 				/* translators: %d: number of choices that carry a price. */
 				'pricedChoices'  => __( '%d priced choices', 'addonly' ),
-				'perChoice'      => __( 'Prices are set on each choice below.', 'addonly' ),
+				'perChoice'      => __( 'Prices are set on each choice above.', 'addonly' ),
 				'choiceLabelReq' => __( 'Choices without a label are not saved.', 'addonly' ),
 			),
 		);

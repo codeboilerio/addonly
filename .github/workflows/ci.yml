@@ -65,3 +65,64 @@ jobs:
       - uses: wordpress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1.1.9
         with:
           build-dir: './dist/addonly'
+
+  clean-install:
+    name: Clean install of the built zip (WordPress + WooCommerce)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: wp
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -proot" --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: wp-cli
+          extensions: mysqli
+      - name: Build the zip exactly as it ships
+        run: |
+          git archive --format=zip --prefix=addonly/ -o "$RUNNER_TEMP/addonly.zip" HEAD
+      - name: Fresh WordPress with WooCommerce (no local copy of the plugin)
+        run: |
+          mkdir "$RUNNER_TEMP/site" && cd "$RUNNER_TEMP/site"
+          wp core download --quiet
+          wp config create --dbname=wp --dbuser=root --dbpass=root --dbhost=127.0.0.1 --quiet
+          wp core install --url=http://127.0.0.1:8080 --title="CI Shop" --admin_user=ci --admin_password=ci-only --admin_email=ci@example.invalid --skip-email --quiet
+          wp plugin install woocommerce --activate --quiet
+          wp theme install storefront --activate --quiet
+          wp wc product create --name="Test Bottle" --type=simple --regular_price=25 --user=ci --porcelain > product.id
+      - name: Install and activate the built zip
+        working-directory: ${{ runner.temp }}/site
+        run: |
+          wp plugin install "$RUNNER_TEMP/addonly.zip" --activate
+          wp plugin is-active addonly
+          test ! -e wp-content/plugins/addonly/tests
+          test ! -e wp-content/plugins/addonly/art
+      - name: A product page loads with the plugin active
+        working-directory: ${{ runner.temp }}/site
+        run: |
+          wp eval 'if ( ! post_type_exists( "addonly_group" ) ) { exit( 1 ); } echo "option group post type registered\n";'
+          wp post create --post_type=addonly_group --post_title="CI group" --post_status=publish --porcelain > group.id
+          php -S 127.0.0.1:8080 > server.log 2>&1 &
+          sleep 2
+          curl -sf "http://127.0.0.1:8080/?p=$(cat product.id)" -o product.html
+          grep -q 'Test Bottle' product.html
+          if grep -qiE 'fatal error|warning:|deprecated:' product.html server.log; then echo "PHP errors"; cat server.log; exit 1; fi
+          echo "product page renders, no PHP errors"
+      - name: Deactivate and uninstall cleanly
+        working-directory: ${{ runner.temp }}/site
+        run: |
+          wp option update addonly_delete_data yes
+          wp plugin deactivate addonly
+          wp plugin uninstall addonly
+          test ! -e wp-content/plugins/addonly
+          test "$(wp post list --post_type=addonly_group --format=count)" = "0"

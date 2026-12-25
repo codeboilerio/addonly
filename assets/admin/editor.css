@@ -72,3 +72,6 @@
 @media (prefers-reduced-motion: reduce) {
 	.addonly-row__toggle > .cb-i { transition: none; }
 }
+
+/* Pre-selected column: the kit's radio and checkbox, without the label padding. */
+.addonly-defcheck { padding: 0; min-height: 0; vertical-align: middle; }
