@@ -1,5 +1,5 @@
 === Addonly – Product Options & Add-Ons for WooCommerce ===
-Contributors: codeboiler
+Contributors: codeboilerio
 Tags: product options, product addons, custom fields, woocommerce, conditional logic
 Requires at least: 6.5
 Tested up to: 7.2
